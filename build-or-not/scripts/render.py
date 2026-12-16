@@ -274,8 +274,12 @@ def render(d, theme):
     parts.append(section("Evidence", ebody, "evidence",
                          "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment)."))
 
-    method = d.get("method") or "Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter), pre-mortem (Klein)."
-    footer = f'<footer><p>{e(method)}</p><p class="made">Made with build-or-not by Damjan Gataric</p></footer>'
+    if d.get("method"):
+        method = e(d["method"])
+    else:
+        method = (e("Four product risks (Cagan), opportunity before solution (Torres),") + "<br>"
+                  + e("evidence strength (Gilad's confidence meter), pre-mortem (Klein)."))
+    footer = f'<footer><p>{method}</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()

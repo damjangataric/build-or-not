@@ -154,7 +154,8 @@ section .card.accent { border-top: 2px solid var(--accent); padding-top: var(--s
 
 footer { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: var(--text-xs); color: var(--muted); display: flex; justify-content: space-between; gap: var(--space-md); }
 footer p { margin: 0; }
-.made { white-space: nowrap; }
+.made { white-space: nowrap; text-align: right; }
+@media (max-width: 720px) { .made { text-align: left; } }
 
 @media (max-width: 720px) {
   .page { padding: var(--space-lg) var(--space-md) var(--space-xl); }

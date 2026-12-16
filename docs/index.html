@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="build-or-not">
+<title>Build smaller: Self-serve onboarding for mid-market (sample)</title>
+<style>:root{--bg:#FFFFFF;--surface:#F5F6F8;--border:#E2E5EA;--text:#1A1D24;--muted:#5A6170;--primary:#1D3557;--accent:#2563EB;--font-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--font-heading:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--radius:10px;}
+/* build-or-not decision page. Theme colours come from :root variables set by theme.py.
+   Verdict and risk colours are fixed meanings (green go, blue test, amber wait, red stop) and are not themed. */
+:root {
+  --go: #146C43; --go-bg: #E8F4EE;
+  --test: #1E5FA8; --test-bg: #E9F1FB;
+  --wait: #8A5300; --wait-bg: #FDF3E1;
+  --stop: #A61B1B; --stop-bg: #FBEAEA;
+  --s0: #9AA1AD; --s1: #C9822B; --s2: #C9A12B; --s3: #3F8F6B; --s4: #146C43;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--text);
+  font: 16px/1.55 var(--font-body); font-feature-settings: "kern";
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 40px 32px 56px; background: var(--bg); min-height: 100vh; }
+@media (min-width: 960px) { .page { margin: 32px auto; border-radius: var(--radius); box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06); min-height: 0; } }
+
+h1, h2, h3 { font-family: var(--font-heading); color: var(--primary); margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 700; max-width: 26ch; letter-spacing: -0.02em; }
+h2 { font-size: 21px; line-height: 1.25; font-weight: 650; padding-top: 4px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+p { margin: 0 0 10px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+
+.top { margin-bottom: 24px; }
+.brandline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.logo { height: 28px; width: auto; max-width: 180px; }
+.meta { font-size: 13px; color: var(--muted); margin-left: auto; }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+
+/* verdict */
+.verdict { display: grid; grid-template-columns: 200px 1fr; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--vc); background: var(--vbg); margin-bottom: 16px; }
+.v-build { --vc: var(--go); --vbg: var(--go-bg); }
+.v-build-smaller { --vc: var(--test); --vbg: var(--test-bg); }
+.v-not-yet { --vc: var(--wait); --vbg: var(--wait-bg); }
+.v-dont-build { --vc: var(--stop); --vbg: var(--stop-bg); }
+.v-badge { background: var(--vc); color: #fff; padding: 22px 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.v-label { font-size: 26px; font-weight: 750; line-height: 1.1; letter-spacing: -0.01em; }
+.v-sub { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; opacity: .92; }
+.v-body { padding: 20px 24px; }
+.v-summary { font-size: 19px; line-height: 1.45; font-weight: 500; color: #1A1D24; margin-bottom: 16px; }
+.v-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.conf { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: #1A1D24; }
+.conf i { width: 18px; height: 8px; border-radius: 2px; background: rgba(0,0,0,.12); }
+.conf i.on { background: var(--vc); }
+.conf b { font-weight: 600; margin-left: 6px; }
+.people { display: flex; gap: 20px; margin: 0; font-size: 13px; color: #1A1D24; }
+.people dt { color: #4A5160; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.people dd { margin: 0; font-weight: 600; }
+
+.warn { border-left: 4px solid var(--wait); background: var(--wait-bg); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; color: #3D2A00; }
+.warn b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--wait); margin-bottom: 2px; }
+.warn p { margin: 0; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; background: var(--bg); }
+.card.flip { background: var(--surface); }
+.card.accent { border-left: 4px solid var(--accent); }
+.card p:last-child { margin-bottom: 0; }
+.reasons { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.reasons li { counter-increment: r; position: relative; padding-left: 34px; margin-bottom: 12px; }
+.reasons li:last-child { margin-bottom: 0; }
+.reasons li::before { content: counter(r); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--bg); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.reasons .chips { margin-left: 6px; }
+.flip ul { margin: 0; padding-left: 18px; }
+.flip li { margin-bottom: 10px; }
+.flip li:last-child { margin-bottom: 0; }
+.flip strong { font-weight: 600; display: block; }
+.flip-to, .how { display: block; font-size: 13px; color: var(--muted); }
+
+section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+section > h2 { margin-bottom: 6px; }
+.kicker { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+section > h2 + :not(.kicker) { margin-top: 14px; }
+.lead { font-size: 18px; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin: 14px 0; }
+.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.facts dd { margin: 2px 0 0; }
+.cite { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+
+/* chips and meters */
+.chips { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.chip { font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: 4px; text-decoration: none; color: #fff; background: var(--s0); white-space: nowrap; }
+.chip.s1 { background: var(--s1); } .chip.s2 { background: #A9841C; } .chip.s3 { background: var(--s3); } .chip.s4 { background: var(--s4); }
+.chip.s0 { background: #6B7280; }
+.chip.none { background: transparent; color: var(--muted); border: 1px dashed var(--border); font-weight: 600; }
+.meter { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.meter i { width: 10px; height: 10px; border-radius: 2px; background: var(--border); }
+.meter.s1 i.on { background: var(--s1); } .meter.s2 i.on { background: var(--s2); } .meter.s3 i.on { background: var(--s3); } .meter.s4 i.on { background: var(--s4); }
+.meter b { font-size: 12px; font-weight: 600; margin-left: 6px; color: var(--text); }
+.meter.s0 b { color: var(--muted); font-style: italic; }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--border); }
+thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding-top: 0; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+.risks th[scope=row] { width: 30%; font-weight: 400; }
+.rname { display: block; font-weight: 700; color: var(--primary); }
+.rq { display: block; font-size: 13px; color: var(--muted); }
+.rev { width: 150px; }
+.rev .chips { margin-top: 6px; display: flex; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.r-low { color: var(--go); background: var(--go-bg); }
+.r-medium { color: var(--wait); background: var(--wait-bg); }
+.r-high { color: var(--stop); background: var(--stop-bg); }
+.metrics .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+.evidence .eid { font-weight: 700; color: var(--muted); width: 40px; }
+.evidence .src { color: var(--muted); font-size: 14px; width: 28%; }
+.evidence tr:target { background: var(--surface); }
+
+.alts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.alts li { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.alts li.chosen { border: 2px solid var(--primary); }
+.alts p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.alt-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--bg); background: var(--primary); padding: 2px 7px; border-radius: 4px; }
+.plain { margin: 0; padding-left: 18px; }
+.plain li { margin-bottom: 6px; }
+.who { color: var(--muted); font-size: 13px; }
+section h3 { margin-top: 20px; }
+section .grid2 { margin-top: 16px; }
+
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; }
+footer p { margin: 0; }
+.made { white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .page { padding: 24px 18px 40px; }
+  .verdict { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+  .risks thead { display: none; }
+  .risks tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .risks th, .risks td { border: 0; padding: 0; width: auto !important; }
+  .risks .rsum, .risks .rev { grid-column: 1 / -1; }
+  footer { flex-direction: column; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  body { background: #fff; font-size: 10.5pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .verdict, .card, .warn, tr, .alts li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  section { margin-top: 24px; padding-top: 14px; }
+  a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="top">
+  <div class="brandline"><span class="meta">Epic decision · Draft · 16 Dec 2026</span></div>
+  <p class="eyebrow">Self-serve onboarding for mid-market (sample)</p>
+  <h1>Should we spend Q1 building self-serve onboarding for mid-market customers?</h1>
+</header>
+<div class="verdict v-build-smaller">
+  <div class="v-badge"><span class="v-label">Build smaller</span><span class="v-sub">Test first</span></div>
+  <div class="v-body">
+    <p class="v-summary">The problem is real and costly, but the full wizard is a quarter-long bet on an untested solution. Build the import step first (about 4 weeks), measure time to first invoice, then decide on the rest.</p>
+    <div class="v-foot"><span class="conf" role="img" aria-label="Confidence: medium"><i class="on"></i><i class="on"></i><i class=""></i><b>Medium confidence</b></span><dl class="people"><div><dt>Decider</dt><dd>Head of Product</dd></div><div><dt>Prepared by</dt><dd>Senior PM, Growth</dd></div><div><dt>Decide by</dt><dd>10 Jan 2027</dd></div></dl></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3>Why</h3><ol class="reasons"><li><span>Onboarding is the top reason mid-market trials stall: 61% of lost trials never import their customer list.</span><span class="chips"><a class="chip s3" href="#ev-E1" title="Data: 61% of lost mid-market trials never completed a customer import">E1</a><a class="chip s3" href="#ev-E2" title="Data: Median 6.5 days from signup to first invoice for mid-market trials">E2</a></span></li><li><span>Customer success spends about 9 hours per new mid-market account on setup calls, which caps how many deals we can close.</span><span class="chips"><a class="chip s3" href="#ev-E3" title="Data: CS logs ~9 setup hours per new mid-market account">E3</a></span></li><li><span>The data import step alone covers most of the drop-off and is a quarter of the cost of the full wizard.</span><span class="chips"><a class="chip s3" href="#ev-E1" title="Data: 61% of lost mid-market trials never completed a customer import">E1</a><a class="chip s2" href="#ev-E5" title="Anecdote: Import step ~4 weeks, full wizard ~12 weeks, reusing the import API">E5</a></span></li><li><span>We have no test of whether customers will finish a self-serve flow instead of asking for a call.</span><span class="chips"><a class="chip s2" href="#ev-E4" title="Anecdote: In 8 lost-deal interviews, 5 mentioned setup effort; 2 said they would still want a call">E4</a></span></li></ol></div>
+  <div class="card flip"><h3>What would change our mind</h3><ul><li><strong>Fewer than 30% of trial accounts use the new import without help</strong><span class="flip-to">Would change the call to: Don&#x27;t build</span><span class="how">How to find out: 4-week import beta with 40 trial accounts</span></li><li><strong>Time to first invoice drops below 2 days with import alone</strong><span class="flip-to">Would change the call to: Build</span><span class="how">How to find out: Same beta: compare against the current 6.5-day median</span></li></ul></div>
+</div><section id="problem"><h2>The problem</h2><p class="lead">Mid-market trial accounts take a median of 6.5 days to send their first invoice, and most of that time is spent getting customer and product data into the system.</p><dl class="facts"><div><dt>Who has it</dt><dd>Finance teams of 20-200 people evaluating us against their current tool</dd></div><div><dt>How big</dt><dd>About 140 mid-market trials per quarter; 38% convert today</dd></div><div><dt>What they do today</dt><dd>Book a setup call, export spreadsheets, wait for CS to import them</dd></div></dl><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E1" title="Data: 61% of lost mid-market trials never completed a customer import">E1</a><a class="chip s3" href="#ev-E2" title="Data: Median 6.5 days from signup to first invoice for mid-market trials">E2</a><a class="chip s3" href="#ev-E3" title="Data: CS logs ~9 setup hours per new mid-market account">E3</a></span></p></section><section id="risks"><h2>The four risks</h2><p class="kicker">Marty Cagan&#x27;s four product risks. Evidence shows the strongest source behind each rating.</p><div class="tablewrap"><table class="risks">
+<thead><tr><th scope="col">Risk</th><th scope="col">Rating</th><th scope="col">Why</th><th scope="col">Evidence</th></tr></thead>
+<tbody><tr>
+  <th scope="row"><span class="rname">Value</span><span class="rq">Will customers buy it or choose to use it?</span></th>
+  <td><span class="pill r-medium">Medium risk</span></td>
+  <td class="rsum">The pain is well measured, but we don&#x27;t know yet whether a self-serve flow solves it or whether buyers want the setup call anyway.</td>
+  <td class="rev"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span><span class="chips"><a class="chip s3" href="#ev-E1" title="Data: 61% of lost mid-market trials never completed a customer import">E1</a><a class="chip s2" href="#ev-E4" title="Anecdote: In 8 lost-deal interviews, 5 mentioned setup effort; 2 said they would still want a call">E4</a></span></td>
+</tr><tr>
+  <th scope="row"><span class="rname">Usability</span><span class="rq">Can users work out how to use it?</span></th>
+  <td><span class="pill r-medium">Medium risk</span></td>
+  <td class="rsum">Mapping spreadsheet columns is where people get stuck in every tool we looked at. Needs a prototype test before we commit to the design.</td>
+  <td class="rev"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span><span class="chips"><a class="chip s2" href="#ev-E6" title="Anecdote: Column mapping is the most common support topic in competitor reviews">E6</a></span></td>
+</tr><tr>
+  <th scope="row"><span class="rname">Feasibility</span><span class="rq">Can we build it with the time, skills and technology we have?</span></th>
+  <td><span class="pill r-low">Low risk</span></td>
+  <td class="rsum">Import API already exists for the CS team; the work is mostly front end. Engineering estimate is solid.</td>
+  <td class="rev"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span><span class="chips"><a class="chip s2" href="#ev-E5" title="Anecdote: Import step ~4 weeks, full wizard ~12 weeks, reusing the import API">E5</a></span></td>
+</tr><tr>
+  <th scope="row"><span class="rname">Viability</span><span class="rq">Does it work for the business: sales, finance, legal, support?</span></th>
+  <td><span class="pill r-low">Low risk</span></td>
+  <td class="rsum">Fits the pricing model and frees CS time. Sales leadership supports it; no legal or support concerns raised.</td>
+  <td class="rev"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span><span class="chips"><a class="chip s3" href="#ev-E3" title="Data: CS logs ~9 setup hours per new mid-market account">E3</a><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% mid-market revenue with CS headcount +10%">E7</a></span></td>
+</tr></tbody></table></div></section><section id="fit"><h2>Fit and cost</h2><div class="grid2"><div class="card"><h3>Strategic fit</h3><p>Directly supports the 2027 goal of growing mid-market revenue 40% without growing the CS team at the same rate.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% mid-market revenue with CS headcount +10%">E7</a></span></p></div><div class="card"><h3>Cost and what we give up</h3><p>The full wizard needs one squad (5 engineers, 1 designer) for a quarter. The import step alone is about 4 weeks.</p><dl class="facts"><div><dt>Estimate</dt><dd>Full wizard ~12 weeks; import step ~4 weeks (engineering estimate)</dd></div><div><dt>Ongoing</dt><dd>Low: reuses the existing import API</dd></div><div><dt>Instead we could</dt><dd>Delays the reporting refresh by one quarter</dd></div></dl><p class="cite">Evidence <span class="chips"><a class="chip s2" href="#ev-E5" title="Anecdote: Import step ~4 weeks, full wizard ~12 weeks, reusing the import API">E5</a></span></p></div></div></section><section id="options"><h2>Options we considered</h2><ul class="alts"><li class="chosen"><div class="alt-h"><strong>Import step first, then decide</strong><span class=tag>Recommended</span></div><p>Covers most of the drop-off for a quarter of the cost, and tests whether people will self-serve.</p></li><li class=""><div class="alt-h"><strong>Full onboarding wizard in Q1</strong></div><p>Bigger potential win, but commits a whole quarter before the key assumption is tested.</p></li><li class=""><div class="alt-h"><strong>Hire two more onboarding specialists</strong></div><p>Fast and low risk, but cost grows with every deal and doesn&#x27;t help trial accounts who never book a call.</p></li><li class=""><div class="alt-h"><strong>Do nothing</strong></div><p>Keeps the 38% conversion rate and the CS bottleneck that limits mid-market growth.</p></li></ul></section><section id="premortem"><h2>Pre-mortem</h2><p class="kicker">Imagine it is a year from now and this failed. The most likely reasons:</p><ul class='plain'><li>Buyers wanted a human to walk them through setup, so the flow was used by few accounts.</li><li>Column mapping was too hard and created messy data that CS had to clean up anyway.</li><li>We shipped import but conversion stayed flat because the real blocker was approval from finance leadership.</li></ul></section><section id="next"><h2>If we build</h2><div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody><tr><td>Median time to first invoice (mid-market trials)</td><td class='num'>Under 3 days (today 6.5)</td><td>End of February</td></tr><tr><td>Trial accounts that import without help</td><td class='num'>At least 50%</td><td>End of February</td></tr><tr><td>CS setup hours per new account</td><td class='num'>Under 5 (today ~9)</td><td>End of March</td></tr></tbody></table></div><div class="grid2"><div class="card"><h3>Kill criteria</h3><ul class="plain"><li>Fewer than 30% of beta accounts complete import without help after 4 weeks</li><li>Data-quality tickets from imports exceed 1 per 5 accounts</li></ul></div><div class="card accent"><h3>First step</h3><p>Clickable prototype of the column-mapping screen, tested with 6 trial users in the first two weeks of January.</p></div></div></section><section id="evidence"><h2>Evidence</h2><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td>61% of lost mid-market trials never completed a customer import</td><td class="src">Product analytics, trial funnel Q3-Q4 2026</td><td><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td>Median 6.5 days from signup to first invoice for mid-market trials</td><td class="src">Product analytics dashboard</td><td><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td>CS logs ~9 setup hours per new mid-market account</td><td class="src">CS time tracking, Oct-Nov 2026</td><td><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E4"><td class="eid">E4</td><td>In 8 lost-deal interviews, 5 mentioned setup effort; 2 said they would still want a call</td><td class="src">Win/loss interviews, Nov 2026</td><td><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E5"><td class="eid">E5</td><td>Import step ~4 weeks, full wizard ~12 weeks, reusing the import API</td><td class="src">Engineering estimate (tech lead), PROJ-412</td><td><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E6"><td class="eid">E6</td><td>Column mapping is the most common support topic in competitor reviews</td><td class="src">Review-site scan of 3 competitors</td><td><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E7"><td class="eid">E7</td><td>2027 goal: +40% mid-market revenue with CS headcount +10%</td><td class="src">2027 company strategy deck</td><td><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>Trial volume stays near 140 per quarter in Q1 <span class=who>(PM estimate)</span></li><li>Accounts that import their data convert at a similar rate to today&#x27;s CS-assisted accounts <span class=who>(Claude, not checked)</span></li></ul></section>
+<footer><p>Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad&#x27;s confidence meter), pre-mortem (Klein).</p><p class="made">Made with build-or-not</p></footer>
+</main>
+</body>
+</html>

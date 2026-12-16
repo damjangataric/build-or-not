@@ -275,7 +275,7 @@ def render(d, theme):
                          "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment)."))
 
     method = d.get("method") or "Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter), pre-mortem (Klein)."
-    footer = f'<footer><p>{e(method)}</p><p class="made">Made with build-or-not</p></footer>'
+    footer = f'<footer><p>{e(method)}</p><p class="made">Made with build-or-not by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()

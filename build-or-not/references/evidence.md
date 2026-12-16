@@ -12,6 +12,8 @@ Simplified from Itamar Gilad's confidence meter. Rate what the evidence *is*, no
 | 4 | Tested | Prototype or usability test with target users, fake door, concierge, beta, A/B test, paid pilot, a technical proof of concept | A test with your own colleagues as users |
 
 Rules
+- **Missing information is not evidence.** "No estimate exists" or "no customer research yet" goes in `gaps` (shown as "What we don't know yet"), never in `evidence`. The checker rejects evidence claims that start with "No …".
+- **Votes, tickets or requests from many different customers are data (3)**, not anecdote. A handful is anecdote (2).
 - **One fact, one item.** Split "analytics and interviews show…" into two items.
 - **Source must be findable.** "Product analytics, trial funnel Q4" beats "data". Add a `url` when you read it from a connector.
 - **The user's estimate is level 2** if it comes from the people who would do the work, otherwise level 1. Say "estimate" in the claim.

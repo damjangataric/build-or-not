@@ -15,6 +15,8 @@ Rate in this order. Write each summary as one or two plain sentences that a busy
 | feasibility | Can we build it with our time, skills and tech? | Known tech, solid estimate, team has done similar | New tech, vague estimate, key dependency outside the team |
 | viability | Does it work for the business: sales, finance, legal, support, brand? | Fits pricing and strategy, stakeholders consulted | Margin unknown, legal or compliance questions open, sales can't sell it |
 
+At **product** level, the viability summary must cover the business model (pricing, unit economics) **and** go-to-market (channel, who sells it, sales motion). Ask about both if they're missing.
+
 A risk rating says **how likely this risk is to sink the bet**, not how good the idea is. Name the evidence it rests on.
 
 ## 3. Strategic fit (`fit`)

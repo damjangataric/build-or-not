@@ -16,6 +16,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +73,27 @@ def confidence(level):
     return f'<span class="conf" role="img" aria-label="Confidence: {e(level)}">{bars}<b>{e(level.capitalize())} confidence</b></span>'
 
 
+OPT_REF = re.compile(r"\b([Oo]ption) ([A-Z])\b")
+
+
+def opt_key(i):
+    """A, B, ... Z, then AA, AB, ...: options are lettered so the text can refer to them ("option B")."""
+    key = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        key = chr(65 + r) + key
+    return key
+
+
+def link_opts(escaped, keys):
+    """Turn "option B" in already escaped text into a link to that option, when option B exists."""
+    if not keys:
+        return escaped
+    return OPT_REF.sub(lambda m: f'<a class="optref" href="#opt-{m.group(2).lower()}">{m.group(1)} {m.group(2)}</a>'
+                       if m.group(2) in keys else m.group(0), escaped)
+
+
 def text_or_item(x):
     if isinstance(x, dict):
         return x.get("text", ""), x.get("evidence", [])
@@ -99,7 +121,17 @@ def render(d, theme):
         ("Status", e(d.get("status", "draft").capitalize())),
         ("Date", e(fmt_date(d["date"]))),
     ))
+    alts = d.get("alternatives") or []
+    keys = {opt_key(i) for i in range(len(alts))}
+
+    def t(x):
+        return link_opts(e(x), keys)
+
     people = []
+    chosen = [i for i, a in enumerate(alts) if a.get("chosen")]
+    if chosen:
+        k = opt_key(chosen[0])
+        people.append(f'<div><dt>Recommended</dt><dd><a class="optref" href="#opt-{k.lower()}">Option {k}</a></dd></div>')
     if d.get("decider"):
         people.append(f'<div><dt>Decider</dt><dd>{e(d["decider"])}</dd></div>')
     if d.get("prepared_by"):
@@ -109,13 +141,13 @@ def render(d, theme):
 
     reasons = []
     for r in d.get("reasons", []):
-        t, ev = text_or_item(r)
-        reasons.append(f"<li><span>{e(t)}</span>{chips(ev, idx) if ev else ''}</li>")
+        txt, ev = text_or_item(r)
+        reasons.append(f"<li><span>{t(txt)}</span>{chips(ev, idx) if ev else ''}</li>")
 
     flips = []
     for f in d.get("flip_facts", []):
         flips.append(
-            f'<li><strong>{e(f.get("fact"))}</strong>'
+            f'<li><strong>{t(f.get("fact"))}</strong>'
             + (f'<span class="flip-to">Would change the call to: {e(VERDICTS.get(f.get("would_change_to"), (f.get("would_change_to"),))[0])}</span>' if f.get("would_change_to") else "")
             + (f'<span class="how">How to find out: {e(f.get("how_to_find"))}</span>' if f.get("how_to_find") else "")
             + "</li>")
@@ -134,7 +166,7 @@ def render(d, theme):
 <div class="verdict v-{call}">
   <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span></div>
   <div class="v-body">
-    <p class="v-summary">{e(v["summary"])}</p>
+    <p class="v-summary">{t(v["summary"])}</p>
     <div class="v-foot">{confidence(v["confidence"])}<dl class="people">{''.join(people)}</dl></div>
   </div>
 </div>
@@ -186,17 +218,21 @@ def render(d, theme):
     if blocks:
         parts.append(section("Fit and cost", f'<div class="grid2">{"".join(blocks)}</div>', "fit"))
 
-    alts = d.get("alternatives") or []
     if alts:
         items = []
-        for a in alts:
-            chosen = a.get("chosen")
-            items.append(f'<li class="{"chosen" if chosen else ""}"><div class="alt-h"><strong>{e(a.get("option"))}</strong>{"<span class=tag>Recommended</span>" if chosen else ""}</div><p>{e(a.get("why"))}</p></li>')
-        parts.append(section("Options considered", f'<ul class="alts">{"".join(items)}</ul>', "options"))
+        for i, a in enumerate(alts):
+            k = opt_key(i)
+            is_chosen = a.get("chosen")
+            items.append(
+                f'<li id="opt-{k.lower()}" class="{"chosen" if is_chosen else ""}">'
+                f'<span class="opt-key" aria-label="Option {k}">{k}</span>'
+                f'<div class="opt-body"><div class="alt-h"><strong>{e(a.get("option"))}</strong>{"<span class=tag>Recommended</span>" if is_chosen else ""}</div>'
+                f'<p>{t(a.get("why"))}</p></div></li>')
+        parts.append(section("Options considered", f'<ol class="alts">{"".join(items)}</ol>', "options"))
 
     pm = d.get("premortem") or []
     if pm:
-        parts.append(section("Pre-mortem", "<ul class='plain'>" + "".join(f"<li>{e(x)}</li>" for x in pm) + "</ul>", "premortem",
+        parts.append(section("Pre-mortem", "<ul class='plain'>" + "".join(f"<li>{t(x)}</li>" for x in pm) + "</ul>", "premortem",
                              "Most likely reasons this fails within the next year:"))
 
     # ----- next -----
@@ -209,9 +245,9 @@ def render(d, theme):
     if nx.get("kill_criteria"):
         side.append('<div class="card"><h3>Kill criteria</h3><ul class="plain">' + "".join(f"<li>{e(k)}</li>" for k in nx["kill_criteria"]) + "</ul></div>")
     if nx.get("first_step"):
-        side.append(f'<div class="card accent"><h3>First step</h3><p>{e(nx["first_step"])}</p></div>')
+        side.append(f'<div class="card accent"><h3>First step</h3><p>{t(nx["first_step"])}</p></div>')
     if nx.get("instead"):
-        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{e(nx["instead"])}</p></div>')
+        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{t(nx["instead"])}</p></div>')
     if side:
         nb.append(f'<div class="grid2">{"".join(side)}</div>')
     if nb:

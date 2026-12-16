@@ -154,6 +154,17 @@ class RenderTests(unittest.TestCase):
         self.assertIn('<meta name="description"', page)
         self.assertIn("font-display:swap", page)
 
+    def test_options_are_lettered_and_linkable(self):
+        d = sample()
+        d["reasons"][0] = {"text": "Option B costs a quarter; option Z does not exist.", "evidence": []}
+        page = R.render(d, T.default())
+        self.assertIn('id="opt-a"', page)
+        self.assertIn('<span class="opt-key" aria-label="Option D">D</span>', page)
+        self.assertIn('<a class="optref" href="#opt-b">Option B</a>', page)
+        self.assertNotIn('href="#opt-z"', page)
+        self.assertIn('<dt>Recommended</dt><dd><a class="optref" href="#opt-a">Option A</a>', page)
+        self.assertEqual([R.opt_key(i) for i in (0, 25, 26)], ["A", "Z", "AA"])
+
     def test_cli_refuses_broken_file(self):
         d = sample()
         del d["verdict"]

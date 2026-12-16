@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/damjangataric/build-or-not/schemas/decision.schema.json",
+  "title": "build-or-not decision",
+  "description": "Saved state of a build-or-not run. scripts/decision.py checks the same rules plus cross-references (evidence ids, all four risks, call-specific fields).",
+  "type": "object",
+  "required": ["title", "question", "level", "date", "verdict", "reasons", "risks", "evidence"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "title": {"type": "string"},
+    "question": {"type": "string"},
+    "level": {"enum": ["feature", "epic", "product"]},
+    "status": {"enum": ["draft", "final"], "default": "draft"},
+    "date": {"type": "string", "format": "date"},
+    "decide_by": {"type": "string", "format": "date"},
+    "decider": {"type": "string"},
+    "prepared_by": {"type": "string"},
+    "lang": {"type": "string", "default": "en"},
+    "verdict": {
+      "type": "object",
+      "required": ["call", "confidence", "summary"],
+      "properties": {
+        "call": {"enum": ["build", "build-smaller", "not-yet", "dont-build"]},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "summary": {"type": "string"}
+      }
+    },
+    "reasons": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/cited"}},
+    "flip_facts": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object", "required": ["fact"],
+        "properties": {
+          "fact": {"type": "string"},
+          "would_change_to": {"enum": ["build", "build-smaller", "not-yet", "dont-build"]},
+          "how_to_find": {"type": "string"}
+        }
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "problem": {
+      "type": "object",
+      "properties": {
+        "statement": {"type": "string"}, "who": {"type": "string"}, "size": {"type": "string"}, "today": {"type": "string"},
+        "evidence": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "risks": {
+      "type": "array", "minItems": 4,
+      "items": {
+        "type": "object", "required": ["risk", "rating", "summary"],
+        "properties": {
+          "risk": {"enum": ["value", "usability", "feasibility", "viability"]},
+          "rating": {"enum": ["low", "medium", "high"]},
+          "summary": {"type": "string"},
+          "evidence": {"$ref": "#/$defs/ids"}
+        }
+      }
+    },
+    "fit": {"type": "object", "properties": {"text": {"type": "string"}, "evidence": {"$ref": "#/$defs/ids"}}},
+    "cost": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"}, "estimate": {"type": "string"}, "ongoing": {"type": "string"},
+        "opportunity_cost": {"type": "string"}, "evidence": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {"type": "object", "required": ["option"], "properties": {"option": {"type": "string"}, "why": {"type": "string"}, "chosen": {"type": "boolean"}}}
+    },
+    "premortem": {"type": "array", "items": {"type": "string"}},
+    "next": {
+      "type": "object",
+      "properties": {
+        "metrics": {"type": "array", "items": {"type": "object", "required": ["metric", "target"], "properties": {"metric": {"type": "string"}, "target": {"type": "string"}, "by": {"type": "string"}}}},
+        "kill_criteria": {"type": "array", "items": {"type": "string"}},
+        "first_step": {"type": "string"},
+        "instead": {"type": "string"}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "claim", "source", "strength"],
+        "properties": {
+          "id": {"type": "string"}, "claim": {"type": "string"}, "source": {"type": "string"},
+          "url": {"type": "string"},
+          "strength": {"type": "integer", "minimum": 0, "maximum": 4, "description": "0 assumption, 1 opinion, 2 anecdote, 3 data, 4 tested"}
+        }
+      }
+    },
+    "gaps": {"type": "array", "items": {"type": "string"}, "description": "What we don't know yet: missing information, not evidence"},
+    "assumptions": {
+      "type": "array",
+      "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "by": {"type": "string"}}}]}
+    },
+    "method": {"type": "string"}
+  },
+  "$defs": {
+    "ids": {"type": "array", "items": {"type": "string"}},
+    "cited": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "evidence": {"$ref": "#/$defs/ids"}}}]}
+  }
+}

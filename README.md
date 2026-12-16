@@ -1,0 +1,83 @@
+# build-or-not
+
+[![CI](https://github.com/damjangataric/build-or-not/actions/workflows/ci.yml/badge.svg)](https://github.com/damjangataric/build-or-not/actions/workflows/ci.yml)
+
+**A Claude skill that guides product leaders to a clear build-or-not decision on a feature, epic or product, with sourced evidence and a decision page anyone can read in 30 seconds.**
+
+[![The top of a sample decision page: verdict "Build smaller, test first", the reasons with evidence chips, and what would change our mind](docs/images/decision-sample.png)](https://damjangataric.github.io/build-or-not/)
+
+*A made-up epic decision. [Open the full sample page](https://damjangataric.github.io/build-or-not/), or [the same page in a brand pack's style](https://damjangataric.github.io/build-or-not/brand-pack.html).*
+
+Created by [Damjan Gataric](https://github.com/damjangataric). For CPOs, Heads of Product, and Principal and Senior PMs.
+
+---
+
+## Why
+
+Most "should we build this?" calls are made on opinion, in meetings, and written up afterwards, if at all. PM toolkits give you frameworks (RICE, ICE, Kano), but you still have to pick one, find the evidence, and explain the call to people who weren't in the room.
+
+build-or-not runs the whole decision with you:
+
+- **It asks for context, and says where to find it.** Backlog, PRDs, BRDs, research, strategy decks, analytics. It reads Jira and Confluence directly when they're connected (read only), and other tools such as Notion or Drive when available.
+- **It rates the evidence.** Every claim gets a source and a strength, from assumption to tested (after Itamar Gilad's confidence meter). A senior opinion is still an opinion.
+- **It assesses the bet properly.** Is the problem worth solving, Marty Cagan's four risks (value, usability, feasibility, viability), strategic fit, cost and opportunity cost, the alternatives including "do nothing", and a pre-mortem.
+- **It loops on what matters.** It names the **flip facts**: missing facts that would change the call. You add context, and it updates only what changed.
+- **It ends in a page worth sharing.** One of four calls, each with a confidence level, plus the reasons, risks, metrics, kill criteria and every source. The page is self-contained HTML that prints cleanly to PDF, in your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+
+## Three levels, one process
+
+| | Feature | Epic | Product |
+|---|---|---|---|
+| Example | "Add bulk export?" | "A quarter on self-serve onboarding?" | "Launch a payroll product?" |
+| Run time | 10-20 min | 30-60 min | 1-2 h, can resume |
+| Adds | — | Outcome metric, cost of delay, slicing, dependencies | Market, business model, go-to-market, viability |
+| Evidence needed for "Build" | Anecdote or better | Data on value | Data on value and viability. A warning shows if the key risk is untested |
+
+**Process:** start (decision, level, who decides) → context → assessment → review loop → decision page.
+
+**The four calls:** **Build** · **Build smaller / test first** · **Not yet** (it names the facts that would decide it) · **Don't build** (it says what to do instead).
+
+## Install
+
+**Claude apps:** download [`build-or-not.skill`](https://github.com/damjangataric/build-or-not/releases/latest/download/build-or-not.skill) from the [latest release](https://github.com/damjangataric/build-or-not/releases/latest), then add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans, an admin may need to enable skills, or can add it for the whole organisation.
+
+**Claude Code:** install it as a plugin:
+```bash
+claude plugin marketplace add damjangataric/build-or-not
+claude plugin install build-or-not@build-or-not
+```
+Or copy the folder by hand: `cp -r build-or-not/build-or-not ~/.claude/skills/`.
+
+Requirements: Python 3.8+ (Claude's code environment has it). Standard library only.
+
+## Use
+
+Just ask:
+- *"Should we build SSO for enterprise? The epic is SEC-88 in Jira and the PRD is in Confluence."*
+- *"Our CEO wants an AI assistant in the app. Should we build it? Best guess is fine."*
+- *"Here's the PRD and funnel data for the onboarding wizard. Go or no-go?"*
+- *"Pressure-test this roadmap item before I take it to leadership."*
+
+There are three ways to work: **step by step** (one question at a time), **paste everything** (it sorts it out), or **best guess** (it drafts and labels every assumption).
+
+## What you get
+
+- `decision.json`: the saved state of the decision. You can re-render it, resume later, or edit it.
+- `decision.html`: the decision page. Share the file or print it to PDF.
+
+The page puts the call, the summary, the confidence, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, and the full evidence list with sources and assumptions.
+
+## Honest limits
+
+- **Evals, round 1:** 26/27 with the skill vs 18/27 without, over 8 cases on Sonnet. That overstates it: several graders only make sense for the skill, and **the baseline made the right call in all 8 cases too**. The skill's value is consistency, sourced and rated evidence, a real review loop, and a page that's safe to share, not sharper thinking. Full table and the fixes made since: [evals/RESULTS.md](build-or-not/evals/RESULTS.md).
+- **Connectors are read only.** It doesn't write comments or pages back to Jira or Confluence.
+- **It won't invent numbers.** If nobody has a figure, it asks, or records the gap as a labelled assumption. Weak inputs give low-confidence calls, which is the point.
+- **The page is in English by default.** Set `lang` in `decision.json` for other languages; the labels are not translated yet.
+
+## Credits
+
+Built on ideas from Marty Cagan (four product risks), Teresa Torres (continuous discovery, opportunity before solution), Itamar Gilad (confidence meter, evidence-guided), Gary Klein (pre-mortem), Annie Duke (kill criteria), Don Reinertsen (cost of delay) and Amazon's working-backwards practice. None of their text is reproduced.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). If you build on it, a credit is appreciated: see [CITATION.cff](CITATION.cff).

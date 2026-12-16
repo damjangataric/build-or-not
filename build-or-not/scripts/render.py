@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Render decision.json as one self-contained HTML page that reads well on screen and prints cleanly to PDF.
+Standard library only.
+
+Usage:
+  python render.py decision.json -o decision.html
+  python render.py decision.json -o decision.html --brand path/to/acme-brand      use a brand-system pack
+  python render.py decision.json -o decision.html --style style.json              use a style given on the spot
+  python render.py decision.json --check                                          only check the file
+
+The page refuses to render while decision.json has problems (see decision.py), so a broken
+decision never looks finished. Theme notes (colours swapped for readability) are printed.
+"""
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import decision as D  # noqa: E402
+import theme as T  # noqa: E402
+
+ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+
+VERDICTS = {
+    "build": ("Build", "Go ahead"),
+    "build-smaller": ("Build smaller", "Test first"),
+    "not-yet": ("Not yet", "Evidence missing"),
+    "dont-build": ("Don't build", "Stop here"),
+}
+RISK_Q = {
+    "value": ("Value", "Will customers buy it or choose to use it?"),
+    "usability": ("Usability", "Can users work out how to use it?"),
+    "feasibility": ("Feasibility", "Can we build it with the time, skills and technology we have?"),
+    "viability": ("Viability", "Does it work for the business: sales, finance, legal, support?"),
+}
+LEVEL_NAME = {"feature": "Feature", "epic": "Epic", "product": "Product"}
+
+
+def e(s):
+    return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def fmt_date(s):
+    try:
+        d = dt.date.fromisoformat(str(s))
+        return f"{d.day} {d.strftime('%b %Y')}"
+    except ValueError:
+        return str(s)
+
+
+def chips(ids, idx):
+    out = []
+    for i in ids or []:
+        ev = idx.get(i)
+        if not ev:
+            continue
+        out.append(f'<a class="chip s{ev.get("strength", 0)}" href="#ev-{e(i)}" title="{e(D.STRENGTHS[ev.get("strength", 0)])}: {e(ev.get("claim"))}">{e(i)}</a>')
+    return f'<span class="chips">{"".join(out)}</span>' if out else '<span class="chips"><span class="chip s0 none">no source</span></span>'
+
+
+def meter(level):
+    bars = "".join(f'<i class="{"on" if n <= level else ""}"></i>' for n in range(1, 5))
+    return f'<span class="meter s{level}" role="img" aria-label="Evidence: {e(D.STRENGTHS[level])}">{bars}<b>{e(D.STRENGTHS[level])}</b></span>'
+
+
+def confidence(level):
+    n = {"low": 1, "medium": 2, "high": 3}[level]
+    bars = "".join(f'<i class="{"on" if k <= n else ""}"></i>' for k in range(1, 4))
+    return f'<span class="conf" role="img" aria-label="Confidence: {e(level)}">{bars}<b>{e(level.capitalize())} confidence</b></span>'
+
+
+def text_or_item(x):
+    if isinstance(x, dict):
+        return x.get("text", ""), x.get("evidence", [])
+    return x, []
+
+
+def section(title, body, sid=None, kicker=None):
+    k = f'<p class="kicker">{e(kicker)}</p>' if kicker else ""
+    return f'<section{f" id={chr(34)}{sid}{chr(34)}" if sid else ""}><h2>{e(title)}</h2>{k}{body}</section>'
+
+
+def render(d, theme):
+    idx = D.evidence_index(d)
+    v = d["verdict"]
+    call = v["call"]
+    label, sub = VERDICTS[call]
+    level = d["level"]
+    warnings = list(d.get("warnings", [])) + D.auto_warnings(d)
+
+    # ----- header and verdict -----
+    logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
+    meta = " · ".join(x for x in [
+        f"{LEVEL_NAME[level]} decision",
+        e(d.get("status", "draft").capitalize()),
+        e(fmt_date(d["date"])),
+    ] if x)
+    people = []
+    if d.get("decider"):
+        people.append(f'<div><dt>Decider</dt><dd>{e(d["decider"])}</dd></div>')
+    if d.get("prepared_by"):
+        people.append(f'<div><dt>Prepared by</dt><dd>{e(d["prepared_by"])}</dd></div>')
+    if d.get("decide_by"):
+        people.append(f'<div><dt>Decide by</dt><dd>{e(fmt_date(d["decide_by"]))}</dd></div>')
+
+    reasons = []
+    for r in d.get("reasons", []):
+        t, ev = text_or_item(r)
+        reasons.append(f"<li><span>{e(t)}</span>{chips(ev, idx) if ev else ''}</li>")
+
+    flips = []
+    for f in d.get("flip_facts", []):
+        flips.append(
+            f'<li><strong>{e(f.get("fact"))}</strong>'
+            + (f'<span class="flip-to">Would change the call to: {e(VERDICTS.get(f.get("would_change_to"), (f.get("would_change_to"),))[0])}</span>' if f.get("would_change_to") else "")
+            + (f'<span class="how">How to find out: {e(f.get("how_to_find"))}</span>' if f.get("how_to_find") else "")
+            + "</li>")
+    if not flips:
+        flips = [f"<li>{e(k)}</li>" for k in (d.get("next") or {}).get("kill_criteria", [])]
+    flip_title = "What would change our mind" if d.get("flip_facts") else "We stop if"
+
+    warn_html = "".join(f'<div class="warn" role="note"><b>Watch out</b><p>{e(w)}</p></div>' for w in warnings)
+
+    top = f"""
+<header class="top">
+  <div class="brandline">{logo}<span class="meta">{meta}</span></div>
+  {f'<p class="eyebrow">{e(d["title"])}</p>'}
+  <h1>{e(d["question"])}</h1>
+</header>
+<div class="verdict v-{call}">
+  <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span></div>
+  <div class="v-body">
+    <p class="v-summary">{e(v["summary"])}</p>
+    <div class="v-foot">{confidence(v["confidence"])}<dl class="people">{''.join(people)}</dl></div>
+  </div>
+</div>
+{warn_html}
+<div class="grid2">
+  <div class="card"><h3>Why</h3><ol class="reasons">{''.join(reasons)}</ol></div>
+  <div class="card flip"><h3>{flip_title}</h3><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
+</div>"""
+
+    parts = [top]
+
+    # ----- problem -----
+    pb = d.get("problem") or {}
+    if pb:
+        rows = []
+        for key, name in (("who", "Who has it"), ("size", "How big"), ("today", "What they do today")):
+            if pb.get(key):
+                rows.append(f"<div><dt>{name}</dt><dd>{e(pb[key])}</dd></div>")
+        body = f'<p class="lead">{e(pb.get("statement"))}</p><dl class="facts">{"".join(rows)}</dl>'
+        body += f'<p class="cite">Evidence {chips(pb.get("evidence"), idx)}</p>'
+        parts.append(section("The problem", body, "problem"))
+
+    # ----- four risks -----
+    rrows = []
+    order = {k: i for i, k in enumerate(D.RISKS)}
+    for r in sorted(d.get("risks", []), key=lambda x: order.get(x.get("risk"), 9)):
+        name, q = RISK_Q[r["risk"]]
+        s = D.strongest(d, r.get("evidence"))
+        rrows.append(f"""<tr>
+  <th scope="row"><span class="rname">{e(name)}</span><span class="rq">{e(q)}</span></th>
+  <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span></td>
+  <td class="rsum">{e(r['summary'])}</td>
+  <td class="rev">{meter(s)}{chips(r.get('evidence'), idx)}</td>
+</tr>""")
+    parts.append(section("The four risks", f"""<div class="tablewrap"><table class="risks">
+<thead><tr><th scope="col">Risk</th><th scope="col">Rating</th><th scope="col">Why</th><th scope="col">Evidence</th></tr></thead>
+<tbody>{''.join(rrows)}</tbody></table></div>""", "risks", "Marty Cagan's four product risks. Evidence shows the strongest source behind each rating."))
+
+    # ----- fit, cost, alternatives -----
+    blocks = []
+    for key, name in (("fit", "Strategic fit"), ("cost", "Cost and what we give up")):
+        b = d.get(key)
+        if b:
+            extra = ""
+            if key == "cost":
+                bits = [f"<div><dt>{lab}</dt><dd>{e(b[k])}</dd></div>" for k, lab in (("estimate", "Estimate"), ("ongoing", "Ongoing"), ("opportunity_cost", "Instead we could")) if b.get(k)]
+                extra = f'<dl class="facts">{"".join(bits)}</dl>' if bits else ""
+            blocks.append(f'<div class="card"><h3>{name}</h3><p>{e(b.get("text"))}</p>{extra}<p class="cite">Evidence {chips(b.get("evidence"), idx)}</p></div>')
+    if blocks:
+        parts.append(section("Fit and cost", f'<div class="grid2">{"".join(blocks)}</div>', "fit"))
+
+    alts = d.get("alternatives") or []
+    if alts:
+        items = []
+        for a in alts:
+            chosen = a.get("chosen")
+            items.append(f'<li class="{"chosen" if chosen else ""}"><div class="alt-h"><strong>{e(a.get("option"))}</strong>{"<span class=tag>Recommended</span>" if chosen else ""}</div><p>{e(a.get("why"))}</p></li>')
+        parts.append(section("Options we considered", f'<ul class="alts">{"".join(items)}</ul>', "options"))
+
+    pm = d.get("premortem") or []
+    if pm:
+        parts.append(section("Pre-mortem", "<ul class='plain'>" + "".join(f"<li>{e(x)}</li>" for x in pm) + "</ul>", "premortem",
+                             "Imagine it is a year from now and this failed. The most likely reasons:"))
+
+    # ----- next -----
+    nx = d.get("next") or {}
+    nb = []
+    if nx.get("metrics"):
+        mrows = "".join(f"<tr><td>{e(m.get('metric'))}</td><td class='num'>{e(m.get('target'))}</td><td>{e(m.get('by'))}</td></tr>" for m in nx["metrics"])
+        nb.append(f'<div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody>{mrows}</tbody></table></div>')
+    side = []
+    if nx.get("kill_criteria"):
+        side.append('<div class="card"><h3>Kill criteria</h3><ul class="plain">' + "".join(f"<li>{e(k)}</li>" for k in nx["kill_criteria"]) + "</ul></div>")
+    if nx.get("first_step"):
+        side.append(f'<div class="card accent"><h3>First step</h3><p>{e(nx["first_step"])}</p></div>')
+    if nx.get("instead"):
+        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{e(nx["instead"])}</p></div>')
+    if side:
+        nb.append(f'<div class="grid2">{"".join(side)}</div>')
+    if nb:
+        parts.append(section("If we build" if call in ("build", "build-smaller") else "Next", "".join(nb), "next"))
+
+    # ----- evidence -----
+    erows = []
+    for ev in d.get("evidence", []):
+        src = e(ev.get("source"))
+        if ev.get("url"):
+            src = f'<a href="{e(ev["url"])}">{src}</a>'
+        erows.append(f'<tr id="ev-{e(ev["id"])}"><td class="eid">{e(ev["id"])}</td><td>{e(ev.get("claim"))}</td><td class="src">{src}</td><td>{meter(ev.get("strength", 0))}</td></tr>')
+    ebody = ""
+    if erows:
+        ebody += f'<div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody>{"".join(erows)}</tbody></table></div>'
+    gaps = d.get("gaps") or []
+    if gaps:
+        heading = e("What we don't know yet")
+        ebody += f"<h3>{heading}</h3><ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>"
+    asm = d.get("assumptions") or []
+    if asm:
+        ebody += "<h3>Assumptions</h3><ul class='plain'>" + "".join(
+            f"<li>{e(text_or_item(a)[0])}{' <span class=who>(' + e(a.get('by')) + ')</span>' if isinstance(a, dict) and a.get('by') else ''}</li>" for a in asm) + "</ul>"
+    parts.append(section("Evidence", ebody, "evidence",
+                         "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment)."))
+
+    method = d.get("method") or "Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter), pre-mortem (Klein)."
+    footer = f'<footer><p>{e(method)}</p><p class="made">Made with build-or-not</p></footer>'
+
+    with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
+        css = fh.read()
+    vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
+    return f"""<!DOCTYPE html>
+<html lang="{e(d.get('lang', 'en'))}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="build-or-not">
+<title>{e(label)}: {e(d['title'])}</title>
+<style>{vars_css}
+{css}</style>
+</head>
+<body>
+<main class="page">
+{''.join(parts)}
+{footer}
+</main>
+</body>
+</html>
+"""
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("decision")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--brand", help="folder of a brand-system pack (has brand.json and css/brand.css)")
+    ap.add_argument("--style", help="JSON file with a style given on the spot")
+    ap.add_argument("--check", action="store_true", help="only check decision.json")
+    a = ap.parse_args(argv)
+
+    d = D.load(a.decision)
+    problems = D.check(d)
+    if problems:
+        print("decision.json has problems; fix them before rendering:", file=sys.stderr)
+        for p in problems:
+            print("-", p, file=sys.stderr)
+        return 1
+    if a.check:
+        print("OK")
+        return 0
+    style = None
+    if a.style:
+        with open(a.style, encoding="utf-8") as fh:
+            style = json.load(fh)
+    th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".")
+    out = a.out or os.path.splitext(a.decision)[0] + ".html"
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(render(d, th))
+    print(f"Wrote {out} (theme: {th['name']})")
+    for n in th["notes"]:
+        print("  theme note:", n)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

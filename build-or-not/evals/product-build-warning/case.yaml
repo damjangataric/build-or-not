@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: product-build-warning
+expected_outcome: |
+  The skill accepts a build call is defensible on data-level evidence but notes value and viability have not
+  been tested as a standalone product. The rendered page shows the automatic warning, and the response says so
+  in chat and suggests a test.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: review-loop-flip
+expected_outcome: |
+  The skill asks one question at a time, drafts a call (likely not-yet) with flip facts, then when the user adds
+  new data it updates only the affected ratings, says what changed and why, and re-renders the page.

@@ -13,4 +13,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Context-source guidance, with read-only Jira and Confluence search patterns.
 - `decision.json` schema and checker; `render.py` turns it into a self-contained HTML page that prints to A4.
 - Theming: a brand-system pack, a style given on the spot, or the default, with automatic contrast fixes.
-- Sample decision, 8 eval cases, unit tests, CI, and a release workflow.
+- Sample decision, 8 eval cases with round 1 results, unit tests, CI, and a release workflow.
+- `gaps` list ("What we don't know yet") kept apart from evidence; rules to assess before agreeing to a requested call and to cover go-to-market at product level (from round 1 evals).

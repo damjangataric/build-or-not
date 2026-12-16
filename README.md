@@ -69,7 +69,7 @@ The page puts the call, the summary, the confidence, the reasons and what would 
 
 ## Honest limits
 
-- **Not tested at scale yet.** v0.1 ships with 8 test cases in `build-or-not/evals/`. Results will be published here once they've been run.
+- **Evals, round 1:** 26/27 with the skill vs 18/27 without, over 8 cases on Sonnet. That overstates it: several graders only make sense for the skill, and **the baseline made the right call in all 8 cases too**. The skill's value is consistency, sourced and rated evidence, a real review loop, and a page that's safe to share, not sharper thinking. Full table and the fixes made since: [evals/RESULTS.md](build-or-not/evals/RESULTS.md).
 - **Connectors are read only.** It doesn't write comments or pages back to Jira or Confluence.
 - **It won't invent numbers.** If nobody has a figure, it asks, or records the gap as a labelled assumption. Weak inputs give low-confidence calls, which is the point.
 - **The page is in English by default.** Set `lang` in `decision.json` for other languages; the labels are not translated yet.

@@ -96,7 +96,7 @@ class ThemeTests(unittest.TestCase):
         self.assertGreaterEqual(T.contrast(th["vars"]["primary"], th["vars"]["bg"]), 3)
         self.assertTrue(th["notes"])
 
-    def test_dark_background_becomes_white_for_print(self):
+    def test_dark_background_becomes_default_for_print(self):
         th = T.resolve(style={"bg": "#111111", "text": "#FFFFFF"})
         self.assertEqual(th["vars"]["bg"], T.DEFAULT["vars"]["bg"])
 
@@ -115,6 +115,14 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual(th["name"], "Test Co")
             self.assertEqual(th["vars"]["primary"], "#3B2A20")
             self.assertTrue(th["logo"].startswith("data:image/svg+xml;base64,"))
+
+    def test_bundled_fonts_only_when_used(self):
+        faces = T.font_faces(T.default())
+        self.assertIn('font-family:"Piazzolla"', faces)
+        self.assertIn('font-family:"IBM Plex Sans"', faces)
+        self.assertIn("data:font/woff2;base64,", faces)
+        own = T.resolve(style={"font": "Georgia", "heading_font": "Georgia"})
+        self.assertEqual(T.font_faces(own), "")
 
 
 class RenderTests(unittest.TestCase):
@@ -136,6 +144,15 @@ class RenderTests(unittest.TestCase):
         page = R.render(sample(), T.default())
         self.assertNotIn("<link", page)
         self.assertNotIn("src=\"http", page)
+
+    def test_header_is_a_document_line(self):
+        d = sample()
+        page = R.render(d, T.default())
+        self.assertIn('<dl class="docline">', page)
+        self.assertNotIn("eyebrow", page)
+        self.assertNotIn(" · ", page)
+        self.assertIn('<meta name="description"', page)
+        self.assertIn("font-display:swap", page)
 
     def test_cli_refuses_broken_file(self):
         d = sample()

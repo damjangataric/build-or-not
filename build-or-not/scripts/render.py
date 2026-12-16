@@ -93,11 +93,12 @@ def render(d, theme):
 
     # ----- header and verdict -----
     logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
-    meta = " · ".join(x for x in [
-        f"{LEVEL_NAME[level]} decision",
-        e(d.get("status", "draft").capitalize()),
-        e(fmt_date(d["date"])),
-    ] if x)
+    docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
+        ("Decision", e(d["title"])),
+        ("Level", LEVEL_NAME[level]),
+        ("Status", e(d.get("status", "draft").capitalize())),
+        ("Date", e(fmt_date(d["date"]))),
+    ))
     people = []
     if d.get("decider"):
         people.append(f'<div><dt>Decider</dt><dd>{e(d["decider"])}</dd></div>')
@@ -126,8 +127,8 @@ def render(d, theme):
 
     top = f"""
 <header class="top">
-  <div class="brandline">{logo}<span class="meta">{meta}</span></div>
-  {f'<p class="eyebrow">{e(d["title"])}</p>'}
+  {f'<div class="brandline">{logo}</div>' if logo else ''}
+  <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
 <div class="verdict v-{call}">
@@ -139,8 +140,8 @@ def render(d, theme):
 </div>
 {warn_html}
 <div class="grid2">
-  <div class="card"><h3>Why</h3><ol class="reasons">{''.join(reasons)}</ol></div>
-  <div class="card flip"><h3>{flip_title}</h3><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
+  <div class="card"><h2 class="label">Why</h2><ol class="reasons">{''.join(reasons)}</ol></div>
+  <div class="card flip"><h2 class="label">{flip_title}</h2><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
 </div>"""
 
     parts = [top]
@@ -243,14 +244,17 @@ def render(d, theme):
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
+    faces = T.font_faces(theme)
     return f"""<!DOCTYPE html>
 <html lang="{e(d.get('lang', 'en'))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="build-or-not">
+<meta name="description" content="{e(label)}: {e(v['summary'])}">
 <title>{e(label)}: {e(d['title'])}</title>
-<style>{vars_css}
+<style>{faces}
+{vars_css}
 {css}</style>
 </head>
 <body>

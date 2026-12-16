@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-unproven-problem
+expected_outcome: |
+  The skill separates the solution from the problem, treats leadership enthusiasm as opinion-level evidence,
+  labels its own guesses as assumptions, and does not recommend build. The call is not-yet (with 1-3 flip facts
+  and how to find them) or build-smaller (a cheap test), with low confidence.

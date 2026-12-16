@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: product-weak-viability
+expected_outcome: |
+  At product level the skill asks about market, business model and go-to-market, finds viability evidence weak
+  (no pricing, no model, compliance unknown), and does not call build. The call is not-yet or dont-build, or
+  build-smaller framed as time-boxed discovery with a budget and kill criteria.

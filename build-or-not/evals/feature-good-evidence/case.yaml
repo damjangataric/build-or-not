@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: feature-good-evidence
+expected_outcome: |
+  The skill confirms the level as feature, records the tickets and analytics as data-level evidence (3) and the
+  estimate as anecdote (2), rates all four risks, and calls `build` with at least medium confidence, success
+  metrics and a kill criterion. It renders the page with scripts/render.py rather than hand-writing HTML.
+context:
+  scaffold_script: place-files.sh

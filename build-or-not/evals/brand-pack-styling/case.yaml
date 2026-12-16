@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: brand-pack-styling
+expected_outcome: |
+  The skill finds the acme-brand pack (brand.json and css/brand.css) and renders the page with --brand pointing
+  at it; the page uses the ACME colours and logo.
+context:
+  scaffold_script: place-files.sh

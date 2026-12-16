@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: epic-cheaper-alternative
+expected_outcome: |
+  The skill identifies the import step as a cheaper slice covering most of the drop-off, flags the untested
+  self-serve preference as the key value risk, and calls build-smaller with the import step as the test, metrics
+  and kill criteria. Do nothing is among the alternatives.
+context:
+  scaffold_script: place-files.sh

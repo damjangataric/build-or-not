@@ -54,6 +54,17 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(any("verdict.call" in p for p in probs))
 
 
+class GapTests(unittest.TestCase):
+    def test_missing_info_as_evidence_is_rejected(self):
+        d = sample()
+        d["evidence"].append({"id": "E9", "claim": "No engineering estimate exists", "source": "user", "strength": 0})
+        self.assertTrue(any("gaps" in p for p in D.check(d)))
+
+    def test_gaps_render(self):
+        page = R.render(sample(), T.default())
+        self.assertIn("What we don&#x27;t know yet", page)
+
+
 class WarningTests(unittest.TestCase):
     def test_product_build_without_tested_risk_warns(self):
         d = sample()

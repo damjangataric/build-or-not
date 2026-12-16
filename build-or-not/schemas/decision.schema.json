@@ -90,6 +90,7 @@
         }
       }
     },
+    "gaps": {"type": "array", "items": {"type": "string"}, "description": "What we don't know yet: missing information, not evidence"},
     "assumptions": {
       "type": "array",
       "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "by": {"type": "string"}}}]}

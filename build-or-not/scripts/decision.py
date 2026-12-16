@@ -119,6 +119,13 @@ def check(d):
         if isinstance(r, dict):
             cited(r, f"reasons[{i}]")
 
+    for i, ev in enumerate(d.get("evidence", [])):
+        claim = str(ev.get("claim", "")).strip().lower()
+        if claim.startswith(("no ", "none ", "there is no", "we have no", "nobody ")):
+            p.append(f"evidence[{i}] describes something missing ({ev.get('claim')!r}); put it in gaps, not evidence")
+    if d.get("gaps") is not None and not isinstance(d.get("gaps"), list):
+        p.append("gaps should be a list of strings")
+
     call = v.get("call")
     if call == "not-yet" and not d.get("flip_facts"):
         p.append("a 'not-yet' verdict must list the flip_facts that would decide it")

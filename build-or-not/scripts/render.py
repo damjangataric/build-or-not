@@ -226,6 +226,10 @@ def render(d, theme):
     ebody = ""
     if erows:
         ebody += f'<div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody>{"".join(erows)}</tbody></table></div>'
+    gaps = d.get("gaps") or []
+    if gaps:
+        heading = e("What we don't know yet")
+        ebody += f"<h3>{heading}</h3><ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>"
     asm = d.get("assumptions") or []
     if asm:
         ebody += "<h3>Assumptions</h3><ul class='plain'>" + "".join(

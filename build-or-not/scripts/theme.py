@@ -13,15 +13,15 @@ import re
 DEFAULT = {
     "name": "Default",
     "vars": {
-        "bg": "#FFFFFF",
+        "bg": "#FBFBF9",
         "surface": "#F5F6F8",
         "border": "#E2E5EA",
         "text": "#1A1D24",
         "muted": "#5A6170",
         "primary": "#1D3557",
         "accent": "#2563EB",
-        "font-body": '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-        "font-heading": '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        "font-body": '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        "font-heading": '"Piazzolla", Georgia, "Times New Roman", serif',
         "radius": "10px",
     },
     "logo": None,
@@ -170,7 +170,7 @@ def make_safe(theme):
             theme["notes"].append(f"text {v['text']} on {v['bg']} is hard to read, used {d['text']}")
             v["text"] = d["text"]
     if contrast(v["bg"], d["text"]) < 4.5:
-        theme["notes"].append(f"background {v['bg']} is too dark for a printed document, used white")
+        theme["notes"].append(f"background {v['bg']} is too dark for a printed document, used the default background")
         v["bg"], v["surface"], v["border"] = d["bg"], d["surface"], d["border"]
     if contrast(v["muted"], v["bg"]) < 4.5:
         theme["notes"].append(f"muted text {v['muted']} on {v['bg']} is under 4.5:1, used {d['muted']}")
@@ -182,6 +182,35 @@ def make_safe(theme):
             theme["notes"].append(f"{key} {v[key]} on {v['bg']} is under 3:1, used the text colour for headings and links")
             v[key] = v["text"]
     return theme
+
+
+# Fonts shipped with the skill (SIL Open Font License, see assets/fonts). They are embedded only
+# when a theme actually uses them as its first choice, so brand packs keep their own faces.
+FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
+BUNDLED_FONTS = {
+    "IBM Plex Sans": [("ibm-plex-sans-latin.woff2", "400 600")],
+    "Piazzolla": [("piazzolla-600-latin.woff2", "600")],
+}
+
+
+def first_family(stack):
+    return (stack or "").split(",")[0].strip().strip('"\'')
+
+
+def font_faces(theme):
+    """@font-face rules, as data URIs, for the bundled fonts this theme leads with."""
+    wanted = {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")}
+    out = []
+    for family in sorted(wanted & set(BUNDLED_FONTS)):
+        for fname, weight in BUNDLED_FONTS[family]:
+            path = os.path.join(FONT_DIR, fname)
+            if not os.path.isfile(path):
+                continue
+            with open(path, "rb") as fh:
+                data = base64.b64encode(fh.read()).decode()
+            out.append(f'@font-face{{font-family:"{family}";src:url(data:font/woff2;base64,{data}) format("woff2");'
+                       f'font-weight:{weight};font-style:normal;font-display:swap;}}')
+    return "\n".join(out)
 
 
 def resolve(brand=None, style=None, base_dir="."):

@@ -16,6 +16,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +73,27 @@ def confidence(level):
     return f'<span class="conf" role="img" aria-label="Confidence: {e(level)}">{bars}<b>{e(level.capitalize())} confidence</b></span>'
 
 
+OPT_REF = re.compile(r"\b([Oo]ption) ([A-Z])\b")
+
+
+def opt_key(i):
+    """A, B, ... Z, then AA, AB, ...: options are lettered so the text can refer to them ("option B")."""
+    key = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        key = chr(65 + r) + key
+    return key
+
+
+def link_opts(escaped, keys):
+    """Turn "option B" in already escaped text into a link to that option, when option B exists."""
+    if not keys:
+        return escaped
+    return OPT_REF.sub(lambda m: f'<a class="optref" href="#opt-{m.group(2).lower()}">{m.group(1)} {m.group(2)}</a>'
+                       if m.group(2) in keys else m.group(0), escaped)
+
+
 def text_or_item(x):
     if isinstance(x, dict):
         return x.get("text", ""), x.get("evidence", [])
@@ -93,12 +115,23 @@ def render(d, theme):
 
     # ----- header and verdict -----
     logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
-    meta = " · ".join(x for x in [
-        f"{LEVEL_NAME[level]} decision",
-        e(d.get("status", "draft").capitalize()),
-        e(fmt_date(d["date"])),
-    ] if x)
+    docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
+        ("Decision", e(d["title"])),
+        ("Level", LEVEL_NAME[level]),
+        ("Status", e(d.get("status", "draft").capitalize())),
+        ("Date", e(fmt_date(d["date"]))),
+    ))
+    alts = d.get("alternatives") or []
+    keys = {opt_key(i) for i in range(len(alts))}
+
+    def t(x):
+        return link_opts(e(x), keys)
+
     people = []
+    chosen = [i for i, a in enumerate(alts) if a.get("chosen")]
+    if chosen:
+        k = opt_key(chosen[0])
+        people.append(f'<div><dt>Recommended</dt><dd><a class="optref" href="#opt-{k.lower()}">Option {k}</a></dd></div>')
     if d.get("decider"):
         people.append(f'<div><dt>Decider</dt><dd>{e(d["decider"])}</dd></div>')
     if d.get("prepared_by"):
@@ -108,39 +141,39 @@ def render(d, theme):
 
     reasons = []
     for r in d.get("reasons", []):
-        t, ev = text_or_item(r)
-        reasons.append(f"<li><span>{e(t)}</span>{chips(ev, idx) if ev else ''}</li>")
+        txt, ev = text_or_item(r)
+        reasons.append(f"<li><span>{t(txt)}</span>{chips(ev, idx) if ev else ''}</li>")
 
     flips = []
     for f in d.get("flip_facts", []):
         flips.append(
-            f'<li><strong>{e(f.get("fact"))}</strong>'
+            f'<li><strong>{t(f.get("fact"))}</strong>'
             + (f'<span class="flip-to">Would change the call to: {e(VERDICTS.get(f.get("would_change_to"), (f.get("would_change_to"),))[0])}</span>' if f.get("would_change_to") else "")
             + (f'<span class="how">How to find out: {e(f.get("how_to_find"))}</span>' if f.get("how_to_find") else "")
             + "</li>")
     if not flips:
         flips = [f"<li>{e(k)}</li>" for k in (d.get("next") or {}).get("kill_criteria", [])]
-    flip_title = "What would change our mind" if d.get("flip_facts") else "We stop if"
+    flip_title = "What would change our mind" if d.get("flip_facts") else "Kill criteria"
 
-    warn_html = "".join(f'<div class="warn" role="note"><b>Watch out</b><p>{e(w)}</p></div>' for w in warnings)
+    warn_html = "".join(f'<div class="warn" role="note"><b>Warning</b><p>{e(w)}</p></div>' for w in warnings)
 
     top = f"""
 <header class="top">
-  <div class="brandline">{logo}<span class="meta">{meta}</span></div>
-  {f'<p class="eyebrow">{e(d["title"])}</p>'}
+  {f'<div class="brandline">{logo}</div>' if logo else ''}
+  <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
 <div class="verdict v-{call}">
   <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span></div>
   <div class="v-body">
-    <p class="v-summary">{e(v["summary"])}</p>
+    <p class="v-summary">{t(v["summary"])}</p>
     <div class="v-foot">{confidence(v["confidence"])}<dl class="people">{''.join(people)}</dl></div>
   </div>
 </div>
 {warn_html}
 <div class="grid2">
-  <div class="card"><h3>Why</h3><ol class="reasons">{''.join(reasons)}</ol></div>
-  <div class="card flip"><h3>{flip_title}</h3><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
+  <div class="card"><h2 class="label">Why</h2><ol class="reasons">{''.join(reasons)}</ol></div>
+  <div class="card flip"><h2 class="label">{flip_title}</h2><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
 </div>"""
 
     parts = [top]
@@ -174,29 +207,33 @@ def render(d, theme):
 
     # ----- fit, cost, alternatives -----
     blocks = []
-    for key, name in (("fit", "Strategic fit"), ("cost", "Cost and what we give up")):
+    for key, name in (("fit", "Strategic fit"), ("cost", "Cost")):
         b = d.get(key)
         if b:
             extra = ""
             if key == "cost":
-                bits = [f"<div><dt>{lab}</dt><dd>{e(b[k])}</dd></div>" for k, lab in (("estimate", "Estimate"), ("ongoing", "Ongoing"), ("opportunity_cost", "Instead we could")) if b.get(k)]
+                bits = [f"<div><dt>{lab}</dt><dd>{e(b[k])}</dd></div>" for k, lab in (("estimate", "Estimate"), ("ongoing", "Ongoing"), ("opportunity_cost", "What we give up")) if b.get(k)]
                 extra = f'<dl class="facts">{"".join(bits)}</dl>' if bits else ""
             blocks.append(f'<div class="card"><h3>{name}</h3><p>{e(b.get("text"))}</p>{extra}<p class="cite">Evidence {chips(b.get("evidence"), idx)}</p></div>')
     if blocks:
         parts.append(section("Fit and cost", f'<div class="grid2">{"".join(blocks)}</div>', "fit"))
 
-    alts = d.get("alternatives") or []
     if alts:
         items = []
-        for a in alts:
-            chosen = a.get("chosen")
-            items.append(f'<li class="{"chosen" if chosen else ""}"><div class="alt-h"><strong>{e(a.get("option"))}</strong>{"<span class=tag>Recommended</span>" if chosen else ""}</div><p>{e(a.get("why"))}</p></li>')
-        parts.append(section("Options we considered", f'<ul class="alts">{"".join(items)}</ul>', "options"))
+        for i, a in enumerate(alts):
+            k = opt_key(i)
+            is_chosen = a.get("chosen")
+            items.append(
+                f'<li id="opt-{k.lower()}" class="{"chosen" if is_chosen else ""}">'
+                f'<span class="opt-key" aria-label="Option {k}">{k}</span>'
+                f'<div class="opt-body"><div class="alt-h"><strong>{e(a.get("option"))}</strong>{"<span class=tag>Recommended</span>" if is_chosen else ""}</div>'
+                f'<p>{t(a.get("why"))}</p></div></li>')
+        parts.append(section("Options considered", f'<ol class="alts">{"".join(items)}</ol>', "options"))
 
     pm = d.get("premortem") or []
     if pm:
-        parts.append(section("Pre-mortem", "<ul class='plain'>" + "".join(f"<li>{e(x)}</li>" for x in pm) + "</ul>", "premortem",
-                             "Imagine it is a year from now and this failed. The most likely reasons:"))
+        parts.append(section("Pre-mortem", "<ul class='plain'>" + "".join(f"<li>{t(x)}</li>" for x in pm) + "</ul>", "premortem",
+                             "Most likely reasons this fails within the next year:"))
 
     # ----- next -----
     nx = d.get("next") or {}
@@ -208,13 +245,13 @@ def render(d, theme):
     if nx.get("kill_criteria"):
         side.append('<div class="card"><h3>Kill criteria</h3><ul class="plain">' + "".join(f"<li>{e(k)}</li>" for k in nx["kill_criteria"]) + "</ul></div>")
     if nx.get("first_step"):
-        side.append(f'<div class="card accent"><h3>First step</h3><p>{e(nx["first_step"])}</p></div>')
+        side.append(f'<div class="card accent"><h3>First step</h3><p>{t(nx["first_step"])}</p></div>')
     if nx.get("instead"):
-        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{e(nx["instead"])}</p></div>')
+        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{t(nx["instead"])}</p></div>')
     if side:
         nb.append(f'<div class="grid2">{"".join(side)}</div>')
     if nb:
-        parts.append(section("If we build" if call in ("build", "build-smaller") else "Next", "".join(nb), "next"))
+        parts.append(section("Plan if we build" if call in ("build", "build-smaller") else "Next steps", "".join(nb), "next"))
 
     # ----- evidence -----
     erows = []
@@ -237,20 +274,27 @@ def render(d, theme):
     parts.append(section("Evidence", ebody, "evidence",
                          "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment)."))
 
-    method = d.get("method") or "Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter), pre-mortem (Klein)."
-    footer = f'<footer><p>{e(method)}</p><p class="made">Made with build-or-not</p></footer>'
+    if d.get("method"):
+        method = e(d["method"])
+    else:
+        method = (e("Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter),")
+                  + "<br>" + e("pre-mortem (Klein)."))
+    footer = f'<footer><p>{method}</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
+    faces = T.font_faces(theme)
     return f"""<!DOCTYPE html>
 <html lang="{e(d.get('lang', 'en'))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="build-or-not">
+<meta name="description" content="{e(label)}: {e(v['summary'])}">
 <title>{e(label)}: {e(d['title'])}</title>
-<style>{vars_css}
+<style>{faces}
+{vars_css}
 {css}</style>
 </head>
 <body>

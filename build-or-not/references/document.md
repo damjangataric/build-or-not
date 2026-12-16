@@ -8,6 +8,7 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `reasons`: 3-5, most important first. Each one is a complete sentence with a number or fact, citing evidence ids. Include the strongest reason **against** the call if it's material: readers trust a page that shows the other side.
 - `flip_facts` (or `next.kill_criteria` for build calls): see review.md.
 - `problem`, `risks`, `fit`, `cost`, `alternatives`, `premortem`: see criteria.md.
+- `alternatives`: the page letters them A, B, C… in the order given. List the recommended one first and mark it `chosen`. To point at an option anywhere in the text, write "option B" (or "Option B"): the page turns it into a link. Don't renumber options in the text by hand.
 - `next.metrics`: metric, target with today's value, and date. Measurable, and owned by the team.
 - `next.first_step`: one concrete action for next week, not "align with stakeholders".
 - `next.instead` (for dont-build and not-yet): what the team does with the time.
@@ -15,6 +16,17 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `decider`, `prepared_by`: roles are fine; use names only if the user gives them.
 
 ## Style
-- Plain words, short sentences, active voice. Numbers as digits, with units and dates.
+- Plain words, active voice, the actor and the verb early. Numbers as digits, with units, dates and a source.
 - Use the customer's and the company's own terms, not framework jargon. "Will customers use it?" beats "value risk is elevated".
 - Same language as the user. Set `lang` if it isn't English.
+
+## Writing that doesn't read as generated
+Leaders skim decision pages. Text that sounds machine-written costs the page its credibility. Check every text field before the final render:
+- **Checkable instead of vague.** "61% of lost trials never import" beats "onboarding is a major pain point". If the fact is missing, put it in `gaps`. Never round it into a vague claim.
+- **No metaphor as the verdict.** Avoid "this is a bet", "the backbone of", "pays off", "unlock", "game-changer", "move the needle". Name what changes, for whom and by how much.
+- **No "not X, but Y" constructions**, no decorative groups of three adjectives, no "it's worth noting", "crucial", "robust", "seamless", "leverage".
+- **One hedge per claim at most.** Confidence lives in `verdict.confidence`, not in "could potentially".
+- **Each sentence adds a fact.** Don't restate the summary in the reasons, or a reason in a risk. Don't close with a moral.
+- **No em dashes** in page text. Use a full stop, a colon or "and".
+- **Ratios must add up.** If you write "a quarter of the cost", check the numbers (4 of 12 weeks is a third).
+- If the **unslop** skill is installed, run it in edit mode over the text fields of `decision.json` before the final render. Keep every number, name and source unchanged.

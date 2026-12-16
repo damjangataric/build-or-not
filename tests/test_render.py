@@ -96,7 +96,7 @@ class ThemeTests(unittest.TestCase):
         self.assertGreaterEqual(T.contrast(th["vars"]["primary"], th["vars"]["bg"]), 3)
         self.assertTrue(th["notes"])
 
-    def test_dark_background_becomes_white_for_print(self):
+    def test_dark_background_becomes_default_for_print(self):
         th = T.resolve(style={"bg": "#111111", "text": "#FFFFFF"})
         self.assertEqual(th["vars"]["bg"], T.DEFAULT["vars"]["bg"])
 
@@ -115,6 +115,14 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual(th["name"], "Test Co")
             self.assertEqual(th["vars"]["primary"], "#3B2A20")
             self.assertTrue(th["logo"].startswith("data:image/svg+xml;base64,"))
+
+    def test_bundled_fonts_only_when_used(self):
+        faces = T.font_faces(T.default())
+        self.assertIn('font-family:"Piazzolla"', faces)
+        self.assertIn('font-family:"IBM Plex Sans"', faces)
+        self.assertIn("data:font/woff2;base64,", faces)
+        own = T.resolve(style={"font": "Georgia", "heading_font": "Georgia"})
+        self.assertEqual(T.font_faces(own), "")
 
 
 class RenderTests(unittest.TestCase):
@@ -136,6 +144,26 @@ class RenderTests(unittest.TestCase):
         page = R.render(sample(), T.default())
         self.assertNotIn("<link", page)
         self.assertNotIn("src=\"http", page)
+
+    def test_header_is_a_document_line(self):
+        d = sample()
+        page = R.render(d, T.default())
+        self.assertIn('<dl class="docline">', page)
+        self.assertNotIn("eyebrow", page)
+        self.assertNotIn(" · ", page)
+        self.assertIn('<meta name="description"', page)
+        self.assertIn("font-display:swap", page)
+
+    def test_options_are_lettered_and_linkable(self):
+        d = sample()
+        d["reasons"][0] = {"text": "Option B costs a quarter; option Z does not exist.", "evidence": []}
+        page = R.render(d, T.default())
+        self.assertIn('id="opt-a"', page)
+        self.assertIn('<span class="opt-key" aria-label="Option D">D</span>', page)
+        self.assertIn('<a class="optref" href="#opt-b">Option B</a>', page)
+        self.assertNotIn('href="#opt-z"', page)
+        self.assertIn('<dt>Recommended</dt><dd><a class="optref" href="#opt-a">Option A</a>', page)
+        self.assertEqual([R.opt_key(i) for i in (0, 25, 26)], ["A", "Z", "AA"])
 
     def test_cli_refuses_broken_file(self):
         d = sample()

@@ -78,6 +78,8 @@ The page puts the call, the summary, the confidence, the reasons and what would 
 
 Built on ideas from Marty Cagan (four product risks), Teresa Torres (continuous discovery, opportunity before solution), Itamar Gilad (confidence meter, evidence-guided), Gary Klein (pre-mortem), Annie Duke (kill criteria), Don Reinertsen (cost of delay) and Amazon's working-backwards practice. None of their text is reproduced.
 
+Page design polished with the floor rules of [Hallmark](https://github.com/Nutlope/hallmark) (MIT). Default fonts: [Piazzolla](https://github.com/huertatipografica/piazzolla) by Huerta Tipográfica and [IBM Plex Sans](https://github.com/IBM/plex) by IBM, both under the SIL Open Font License 1.1 (licence texts in `build-or-not/assets/fonts/`).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE). If you build on it, a credit is appreciated: see [CITATION.cff](CITATION.cff).

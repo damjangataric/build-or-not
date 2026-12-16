@@ -147,10 +147,10 @@ def auto_warnings(d):
         s = strongest(d, (by_risk.get(risk) or {}).get("evidence"))
         if level == "product" and call == "build" and s < 4:
             out.append(f"The {risk} risk has not been tested yet (strongest evidence: {STRENGTHS[s].lower()}). "
-                       f"Building a whole product on untested {risk} is a bet: run a test before committing the full budget.")
+                       f"Test it with a pilot or experiment before committing the full product budget.")
         elif s < BUILD_BAR.get(level, 2):
-            out.append(f"The {risk} risk rests on weak evidence ({STRENGTHS[s].lower()}). "
-                       f"A {level} usually needs {STRENGTHS[BUILD_BAR[level]].lower()} or better here.")
+            out.append(f"The {risk} rating is based on {STRENGTHS[s].lower()}-level evidence only. "
+                       f"A {level} decision usually needs {STRENGTHS[BUILD_BAR[level]].lower()} or better here.")
     return out
 
 

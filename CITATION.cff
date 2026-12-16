@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use or adapt build-or-not, please credit it like this."
+title: "build-or-not"
+type: software
+authors:
+  - given-names: Damjan
+    family-names: Gataric
+    alias: damjangataric
+    website: "https://github.com/damjangataric"
+repository-code: "https://github.com/damjangataric/build-or-not"
+url: "https://damjangataric.github.io/build-or-not/"
+license: MIT
+version: 0.1.0
+abstract: "A Claude skill that guides product leaders to a clear build-or-not decision on a feature, epic or product: it gathers context and suggests where to find it, rates the evidence, assesses the four product risks, loops on the gaps that would change the answer, and presents the call on a shareable decision page."
+keywords:
+  - claude
+  - claude-skill
+  - agent-skills
+  - product-management
+  - product-strategy
+  - decision-making

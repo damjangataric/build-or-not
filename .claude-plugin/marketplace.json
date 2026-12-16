@@ -1,0 +1,18 @@
+{
+  "name": "build-or-not",
+  "owner": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "description": "build-or-not: evidence-backed build decisions for product leaders.",
+  "plugins": [
+    {
+      "name": "build-or-not",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Guides product leaders to a clear build-or-not decision on a feature, epic or product, with sourced evidence and a shareable decision page.",
+      "category": "productivity",
+      "keywords": ["product-management", "decision", "prioritization"]
+    }
+  ]
+}

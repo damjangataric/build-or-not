@@ -8,6 +8,7 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `reasons`: 3-5, most important first. Each one is a complete sentence with a number or fact, citing evidence ids. Include the strongest reason **against** the call if it's material: readers trust a page that shows the other side.
 - `flip_facts` (or `next.kill_criteria` for build calls): see review.md.
 - `problem`, `risks`, `fit`, `cost`, `alternatives`, `premortem`: see criteria.md.
+- `alternatives`: the page letters them A, B, C… in the order given. List the recommended one first and mark it `chosen`. To point at an option anywhere in the text, write "option B" (or "Option B"): the page turns it into a link. Don't renumber options in the text by hand.
 - `next.metrics`: metric, target with today's value, and date. Measurable, and owned by the team.
 - `next.first_step`: one concrete action for next week, not "align with stakeholders".
 - `next.instead` (for dont-build and not-yet): what the team does with the time.

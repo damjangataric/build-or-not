@@ -11,7 +11,7 @@
   "verdict": {
     "call": "build-smaller",
     "confidence": "medium",
-    "summary": "Most lost trials stall at the import step, and the full wizard would commit a quarter before anyone has tested whether buyers will set up on their own. Build the import step first (about 4 weeks), measure time to first invoice, then decide on the other steps."
+    "summary": "Most lost trials stall at the import step, and the full wizard would commit a quarter before anyone has tested whether buyers will set up on their own. Build the import step first (option A, about 4 weeks), measure time to first invoice, then decide on the other steps."
   },
   "reasons": [
     {

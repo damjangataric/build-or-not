@@ -20,7 +20,7 @@ body {
 h1, h2, h3 { font-family: var(--font-heading); color: var(--primary); margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 700; max-width: 26ch; letter-spacing: -0.02em; }
 h2 { font-size: 21px; line-height: 1.25; font-weight: 650; padding-top: 4px; }
-h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+h3 { font-size: 15px; font-weight: 650; color: var(--text); margin-bottom: 10px; letter-spacing: 0; }
 p { margin: 0 0 10px; }
 a { color: var(--accent); text-underline-offset: 2px; }
 
@@ -28,7 +28,7 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .brandline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .logo { height: 28px; width: auto; max-width: 180px; }
 .meta { font-size: 13px; color: var(--muted); margin-left: auto; }
-.eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.eyebrow { font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
 
 /* verdict */
 .verdict { display: grid; grid-template-columns: 200px 1fr; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--vc); background: var(--vbg); margin-bottom: 16px; }
@@ -47,11 +47,11 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .conf i.on { background: var(--vc); }
 .conf b { font-weight: 600; margin-left: 6px; }
 .people { display: flex; gap: 20px; margin: 0; font-size: 13px; color: #1A1D24; }
-.people dt { color: #4A5160; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.people dt { color: #4A5160; font-size: 12px; }
 .people dd { margin: 0; font-weight: 600; }
 
 .warn { border-left: 4px solid var(--wait); background: var(--wait-bg); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; color: #3D2A00; }
-.warn b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--wait); margin-bottom: 2px; }
+.warn b { display: block; font-size: 14px; color: var(--wait); margin-bottom: 2px; }
 .warn p { margin: 0; }
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -76,7 +76,7 @@ section > h2 { margin-bottom: 6px; }
 section > h2 + :not(.kicker) { margin-top: 14px; }
 .lead { font-size: 18px; line-height: 1.5; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin: 14px 0; }
-.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.facts dt { font-size: 13px; color: var(--muted); }
 .facts dd { margin: 2px 0 0; }
 .cite { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
 
@@ -96,7 +96,7 @@ section > h2 + :not(.kicker) { margin-top: 14px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--border); }
-thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding-top: 0; }
+thead th { font-size: 13px; color: var(--muted); font-weight: 600; padding-top: 0; }
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .risks th[scope=row] { width: 30%; font-weight: 400; }
 .rname { display: block; font-weight: 700; color: var(--primary); }
@@ -117,11 +117,15 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .alts li.chosen { border: 2px solid var(--primary); }
 .alts p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .alt-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--bg); background: var(--primary); padding: 2px 7px; border-radius: 4px; }
+.tag { font-size: 12px; font-weight: 600; color: var(--bg); background: var(--primary); padding: 2px 7px; border-radius: 4px; }
 .plain { margin: 0; padding-left: 18px; }
 .plain li { margin-bottom: 6px; }
 .who { color: var(--muted); font-size: 13px; }
 section h3 { margin-top: 20px; }
+/* Inside sections, blocks sit on the page without boxes: one boxed level (the top summary) is enough. */
+section .card { border: 0; border-radius: 0; padding: 0; background: none; }
+section .card.accent { border-left: 3px solid var(--accent); padding-left: 16px; }
+section .grid2 { gap: 32px; }
 section .grid2 { margin-top: 16px; }
 
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; }

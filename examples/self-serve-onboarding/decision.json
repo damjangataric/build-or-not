@@ -11,24 +11,24 @@
   "verdict": {
     "call": "build-smaller",
     "confidence": "medium",
-    "summary": "The problem is real and costly, but the full wizard is a quarter-long bet on an untested solution. Build the import step first (about 4 weeks), measure time to first invoice, then decide on the rest."
+    "summary": "Most lost trials stall at the import step, and the full wizard would commit a quarter before anyone has tested whether buyers will set up on their own. Build the import step first (about 4 weeks), measure time to first invoice, then decide on the other steps."
   },
   "reasons": [
     {
-      "text": "Onboarding is the top reason mid-market trials stall: 61% of lost trials never import their customer list.",
+      "text": "61% of lost mid-market trials never import their customer list, and trials take a median of 6.5 days to send a first invoice.",
       "evidence": [
         "E1",
         "E2"
       ]
     },
     {
-      "text": "Customer success spends about 9 hours per new mid-market account on setup calls, which caps how many deals we can close.",
+      "text": "Customer success logs about 9 setup hours for every new mid-market account.",
       "evidence": [
         "E3"
       ]
     },
     {
-      "text": "The data import step alone covers most of the drop-off and is a quarter of the cost of the full wizard.",
+      "text": "The import step alone addresses the 61% drop-off and costs about a third of the full wizard (4 weeks against 12).",
       "evidence": [
         "E1",
         "E5"
@@ -77,7 +77,7 @@
     {
       "risk": "usability",
       "rating": "medium",
-      "summary": "Mapping spreadsheet columns is where people get stuck in every tool we looked at. Needs a prototype test before we commit to the design.",
+      "summary": "Users get stuck on mapping spreadsheet columns in the three competitor tools we reviewed. Test a prototype before committing to the design.",
       "evidence": [
         "E6"
       ]
@@ -85,7 +85,7 @@
     {
       "risk": "feasibility",
       "rating": "low",
-      "summary": "Import API already exists for the CS team; the work is mostly front end. Engineering estimate is solid.",
+      "summary": "The import API already exists for the CS team, so the work is mostly front end. The estimate comes from the tech lead (PROJ-412).",
       "evidence": [
         "E5"
       ]
@@ -93,7 +93,7 @@
     {
       "risk": "viability",
       "rating": "low",
-      "summary": "Fits the pricing model and frees CS time. Sales leadership supports it; no legal or support concerns raised.",
+      "summary": "Fits the 2027 mid-market goal and frees CS time. No legal or support concerns have come up so far.",
       "evidence": [
         "E3",
         "E7"
@@ -107,7 +107,7 @@
     ]
   },
   "cost": {
-    "text": "The full wizard needs one squad (5 engineers, 1 designer) for a quarter. The import step alone is about 4 weeks.",
+    "text": "The full wizard needs one squad (5 engineers, 1 designer) for a quarter. The import step alone takes about 4 weeks.",
     "estimate": "Full wizard ~12 weeks; import step ~4 weeks (engineering estimate)",
     "ongoing": "Low: reuses the existing import API",
     "opportunity_cost": "Delays the reporting refresh by one quarter",
@@ -118,7 +118,7 @@
   "alternatives": [
     {
       "option": "Import step first, then decide",
-      "why": "Covers most of the drop-off for a quarter of the cost, and tests whether people will self-serve.",
+      "why": "Addresses the step where 61% of lost trials stop, for about a third of the cost, and tests whether people will set up without a call.",
       "chosen": true
     },
     {

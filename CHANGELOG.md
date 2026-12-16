@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Decision page copy and layout reviewed with the unslop writing guardrail: plain section labels ("Kill criteria", "Options considered", "Plan if we build"), no all-caps labels, one boxed level instead of nested cards, warnings without metaphors.
+- Page guide gains a writing check for generated text (checkable facts, no metaphors as verdicts, no em dashes, ratios that add up), and runs the unslop skill when it is installed.
+- Sample decision: fixed "a quarter of the cost" (4 of 12 weeks is a third) and replaced unsourced claims.
+
 ## [0.1.0] - unreleased
 
 ### Added

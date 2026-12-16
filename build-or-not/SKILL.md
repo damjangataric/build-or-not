@@ -68,7 +68,7 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 
 ### 4. Outcome
 1. Set `status` to `final` only if the user says so. Otherwise leave it as `draft`.
-2. Render the final page (see "Rendering"). Give the user the file and a 3-line summary.
+2. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the file and a 3-line summary.
 3. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
 
 ## Rendering

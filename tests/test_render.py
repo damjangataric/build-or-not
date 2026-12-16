@@ -1,0 +1,141 @@
+import copy
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "build-or-not", "scripts"))
+import decision as D  # noqa: E402
+import render as R  # noqa: E402
+import theme as T  # noqa: E402
+
+SAMPLE = os.path.join(REPO, "examples", "self-serve-onboarding", "decision.json")
+
+
+def sample():
+    return D.load(SAMPLE)
+
+
+class CheckTests(unittest.TestCase):
+    def test_sample_is_valid(self):
+        self.assertEqual(D.check(sample()), [])
+
+    def test_unknown_evidence_reference(self):
+        d = sample()
+        d["risks"][0]["evidence"].append("E99")
+        self.assertTrue(any("E99" in p for p in D.check(d)))
+
+    def test_all_four_risks_required(self):
+        d = sample()
+        d["risks"] = d["risks"][:3]
+        self.assertTrue(any("viability" in p for p in D.check(d)))
+
+    def test_not_yet_needs_flip_facts(self):
+        d = sample()
+        d["verdict"]["call"] = "not-yet"
+        d["flip_facts"] = []
+        self.assertTrue(any("flip_facts" in p for p in D.check(d)))
+
+    def test_build_needs_metrics_and_kill_criteria(self):
+        d = sample()
+        d["next"] = {}
+        probs = D.check(d)
+        self.assertTrue(any("metrics" in p for p in probs))
+        self.assertTrue(any("kill_criteria" in p for p in probs))
+
+    def test_bad_enums(self):
+        d = sample()
+        d["level"] = "initiative"
+        d["verdict"]["call"] = "maybe"
+        probs = D.check(d)
+        self.assertTrue(any("decision.level" in p for p in probs))
+        self.assertTrue(any("verdict.call" in p for p in probs))
+
+
+class WarningTests(unittest.TestCase):
+    def test_product_build_without_tested_risk_warns(self):
+        d = sample()
+        d["level"], d["verdict"]["call"] = "product", "build"
+        w = D.auto_warnings(d)
+        self.assertTrue(any("value" in x and "not been tested" in x for x in w))
+
+    def test_product_build_with_tested_risks_is_quiet(self):
+        d = sample()
+        d["level"], d["verdict"]["call"] = "product", "build"
+        d["evidence"].append({"id": "T1", "claim": "beta", "source": "beta", "strength": 4})
+        for r in d["risks"]:
+            r["evidence"].append("T1")
+        self.assertEqual(D.auto_warnings(d), [])
+
+    def test_dont_build_never_warns(self):
+        d = sample()
+        d["verdict"]["call"] = "dont-build"
+        self.assertEqual(D.auto_warnings(d), [])
+
+
+class ThemeTests(unittest.TestCase):
+    def test_default(self):
+        self.assertEqual(T.resolve()["name"], "Default")
+
+    def test_unreadable_style_is_fixed(self):
+        th = T.resolve(style={"text": "#EEEEEE", "primary": "#FAFAFA", "accent": "nope"})
+        self.assertGreaterEqual(T.contrast(th["vars"]["text"], th["vars"]["bg"]), 4.5)
+        self.assertGreaterEqual(T.contrast(th["vars"]["primary"], th["vars"]["bg"]), 3)
+        self.assertTrue(th["notes"])
+
+    def test_dark_background_becomes_white_for_print(self):
+        th = T.resolve(style={"bg": "#111111", "text": "#FFFFFF"})
+        self.assertEqual(th["vars"]["bg"], T.DEFAULT["vars"]["bg"])
+
+    def test_brand_pack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "css"))
+            os.makedirs(os.path.join(tmp, "assets", "logo"))
+            with open(os.path.join(tmp, "brand.json"), "w") as fh:
+                json.dump({"brand": {"name": "Test Co"}}, fh)
+            with open(os.path.join(tmp, "css", "brand.css"), "w") as fh:
+                fh.write(":root { --color-primary: #3B2A20; --color-accent: #B5462F; --color-surface: #FBF8F4; --font-heading: Georgia, serif; }")
+            with open(os.path.join(tmp, "assets", "logo", "horizontal-full.svg"), "w") as fh:
+                fh.write("<svg xmlns='http://www.w3.org/2000/svg'/>")
+            self.assertEqual(T.find_brand_packs([os.path.dirname(tmp)])[:0], [])
+            th = T.resolve(brand=tmp)
+            self.assertEqual(th["name"], "Test Co")
+            self.assertEqual(th["vars"]["primary"], "#3B2A20")
+            self.assertTrue(th["logo"].startswith("data:image/svg+xml;base64,"))
+
+
+class RenderTests(unittest.TestCase):
+    def test_renders_every_verdict(self):
+        for call in D.CALLS:
+            d = sample()
+            d["verdict"]["call"] = call
+            page = R.render(d, T.default())
+            self.assertIn(R.VERDICTS[call][0].replace("'", "&#x27;"), page)
+            self.assertIn("<!DOCTYPE html>", page)
+
+    def test_escapes_text(self):
+        d = sample()
+        d["question"] = "<script>alert(1)</script>"
+        page = R.render(d, T.default())
+        self.assertNotIn("<script>alert", page)
+
+    def test_self_contained(self):
+        page = R.render(sample(), T.default())
+        self.assertNotIn("<link", page)
+        self.assertNotIn("src=\"http", page)
+
+    def test_cli_refuses_broken_file(self):
+        d = sample()
+        del d["verdict"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "d.json")
+            with open(path, "w") as fh:
+                json.dump(d, fh)
+            self.assertEqual(R.main([path, "-o", os.path.join(tmp, "d.html")]), 1)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "d.html")))
+
+
+if __name__ == "__main__":
+    unittest.main()

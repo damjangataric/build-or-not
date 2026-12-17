@@ -3,9 +3,9 @@
 The reader is a busy leader who wasn't in the conversation. They should get the call in 30 seconds and trust it in 5 minutes.
 
 ## Fields and how to write them
-- `title`: short name of the thing ("Self-serve onboarding for mid-market"). `question`: the decision as a yes/no question.
+- `title`: short name of the thing ("Self-serve onboarding for mid-market"). `question`: the decision as a yes/no question, 15 words or fewer. Detail (tenancy, pricing model, audiences) goes in the problem and options, not the question.
 - `verdict.summary`: one or two sentences: the call, the main reason, and what happens next. No hedging words like "potentially" or "might consider".
-- `reasons`: 3-5, most important first. Each one is a complete sentence with a number or fact, citing evidence ids. Include the strongest reason **against** the call if it's material: readers trust a page that shows the other side.
+- `reasons`: 3-5, most important first. Each one is a complete sentence with a number or fact, citing evidence ids. The strongest case **against** the call must show somewhere on the page: readers trust a page that shows the other side. Ask the user where they want it: in the reasons, or only in the risks, options and pre-mortem. If it leaves the reasons, check that it's still on the page (a risk summary, an option's `why` or a pre-mortem line), and don't drop it. Reasons that only restate numbers that don't drive the call (such as revenue math when revenue isn't the return) belong in viability or cost.
 - `flip_facts` (or `next.kill_criteria` for build calls): see review.md.
 - `problem`, `risks`, `fit`, `cost`, `alternatives`, `premortem`: see criteria.md.
 - `alternatives`: the page letters them A, B, C… in the order given. List the recommended one first and mark it `chosen`. To point at an option anywhere in the text, write "option B" (or "Option B"): the page turns it into a link. Don't renumber options in the text by hand.
@@ -13,7 +13,9 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `next.first_step`: one concrete action for next week, not "align with stakeholders".
 - `next.instead` (for dont-build and not-yet): what the team does with the time.
 - `assumptions`: everything unsourced, each with `by` (the user, a named role, or "Claude, not checked").
-- `decider`, `prepared_by`: roles are fine; use names only if the user gives them.
+- `decider`, `prepared_by`: roles are fine; use names only if the user gives them. If the user skipped who decides, leave `decider` and `decide_by` out and list them in `skipped`.
+- `audience`: `internal`, `external` or `both`. For `both`, rate value and viability per audience with `by_audience` (criteria.md section 0).
+- `differentiator`: the user's view of what sets this apart, with the risk row it belongs to.
 
 ## Style
 - Plain words, active voice, the actor and the verb early. Numbers as digits, with units, dates and a source.

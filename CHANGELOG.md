@@ -4,7 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added (from the first real run, a product-level decision)
+## [0.1.0] - 2026-12-17
+
+First release.
+
+### Added
+- Guided build-or-not process at three levels (feature, epic, product): start, context, assessment, review loop, outcome.
+- Four calls (build, build smaller / test first, not yet, don't build), each with a confidence level and flip facts or kill criteria.
+- Evidence strength scale 0-4 on every claim; automatic warnings when a key risk rests on weak evidence, and for a product-level build with an untested key risk.
+- Context-source guidance, with read-only Jira and Confluence search patterns.
+- `decision.json` schema and checker; `render.py` turns it into a self-contained HTML page that prints to A4.
+- Theming: a brand-system pack, a style given on the spot, or the default, with automatic contrast fixes.
+- Sample decision, 8 eval cases with round 1 results, unit tests, CI, and a release workflow.
+- `gaps` list ("What we don't know yet") kept apart from evidence; rules to assess before agreeing to a requested call and to cover go-to-market at product level (from round 1 evals).
+
+### Added after the first real run (a product-level decision)
 - Brand packs without `css/brand.css`: the theme reads brand-system `tokens.json` (colour roles, font families, radius), takes PNG or JPG logos and picks the light-background variant marked primary in `brand.json`. `--brand` also takes a zipped pack, and the skill asks once for an upload when no pack is installed.
 - Brand fonts from Google Fonts load on the page (`brand.json` font source `google-fonts`, or `google_fonts` in a style given on the spot).
 - Light brand accents (such as yellow) stay on the page as fills: verdict box, a rule under the question, section marks, the chosen option. Only links switch to a darker colour.
@@ -17,7 +31,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `skipped`: questions the user skipped stay empty; the checker refuses a skipped field that has a value.
 - Guidance: ask what return is expected (revenue, savings, references, hiring, learning) before pricing; ask about the delivery platform (web, iOS, Android) and what the first version ships on; check whether a smaller slice is a one-way door (tenancy, data model, platform) and prefer an architecture-ready, feature-light slice; let the user choose where the case against the call appears, as long as it stays on the page; keep the question to 15 words or fewer.
 
-### Changed
+### Changed during testing
 - The question heading uses the full page width (it was capped at 24 characters a line and balanced), so long questions no longer wrap into a narrow column.
 - In print, the two top cards stack instead of splitting across pages.
 - Decision page copy and layout reviewed with the unslop writing guardrail: plain section labels ("Kill criteria", "Options considered", "Plan if we build"), no all-caps labels, one boxed level instead of nested cards, warnings without metaphors.
@@ -26,15 +40,3 @@ All notable changes to this project are documented here. The format follows [Kee
 - Options are lettered A, B, C…; "option B" in any page text becomes a link, and the verdict box links the recommended option.
 - Default fonts are now Piazzolla (headings) and IBM Plex Sans (text), embedded in the page so it looks the same offline and in print. Brand packs and on-the-spot styles keep their own fonts, and the bundled ones are not embedded for them.
 - Sample decision: fixed "a quarter of the cost" (4 of 12 weeks is a third) and replaced unsourced claims.
-
-## [0.1.0] - unreleased
-
-### Added
-- Guided build-or-not process at three levels (feature, epic, product): start, context, assessment, review loop, outcome.
-- Four calls (build, build smaller / test first, not yet, don't build), each with a confidence level and flip facts or kill criteria.
-- Evidence strength scale 0-4 on every claim; automatic warnings when a key risk rests on weak evidence, and for a product-level build with an untested key risk.
-- Context-source guidance, with read-only Jira and Confluence search patterns.
-- `decision.json` schema and checker; `render.py` turns it into a self-contained HTML page that prints to A4.
-- Theming: a brand-system pack, a style given on the spot, or the default, with automatic contrast fixes.
-- Sample decision, 8 eval cases with round 1 results, unit tests, CI, and a release workflow.
-- `gaps` list ("What we don't know yet") kept apart from evidence; rules to assess before agreeing to a requested call and to cover go-to-market at product level (from round 1 evals).

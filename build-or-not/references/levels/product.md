@@ -5,7 +5,7 @@ Expect 1-2 hours, possibly over several sessions: save `decision.json` after eac
 
 ## Checklist
 1. Customer and problem: segment, job to be done, pain, current alternatives. Who uses it: internal teams, an external market, or both (criteria.md section 0)
-2. Market: size and growth (with source), competitors, why now
+2. Market: size and growth (with source), competitors, why now. For each serious competitor, compare **how** they deliver, not just what (criteria.md, "Competitor comparison"), and ask the user where their own idea stands on each dimension
 3. Value proposition and positioning: why us, why would they switch
 4. Return and business model. First ask: "What return do you expect: revenue, savings, client references, hiring, learning, something else?" Then, if revenue is part of it: pricing, revenue potential, unit economics, path to break-even (user's figures only). Judge viability against the return the user named, not against revenue by default
 5. Go-to-market: channel, sales motion, who sells it

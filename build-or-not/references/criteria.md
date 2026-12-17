@@ -28,6 +28,14 @@ Viability is judged against **the return the user expects**, which isn't always 
 
 A risk rating says **how likely this risk is to sink the bet**, not how good the idea is. Name the evidence it rests on.
 
+**Competitor comparison.** When you find a competitor, don't stop at "they exist" or their feature list. Compare on the dimensions that decide how a product wins, and note each one as evidence with a source:
+- **Medium and channel:** where the product lives (mobile app, web, desktop, inside Slack or Teams, email, an LMS or other host platform) and whether that is where its users already spend their time. Example: a learning product built on a mobile app competes for short daily moments; a web platform competes for desk time.
+- **Who buys and who uses:** the buyer (HR, IT, a team lead) and the user, and the sales motion (self-serve, sales-led, partner).
+- **Pricing model:** per seat, per company, freemium, one-off.
+- **Core mechanic:** what users actually do in it (for example gamified streaks, cohorts, practice on real tasks).
+- **Content or data source:** whose content or data it runs on, and who keeps it current.
+Then ask the user one question per dimension where their idea differs or hasn't been decided: "Competitor X is mobile-first. Where would yours live, and why?" A dimension nobody has decided goes in `gaps`; a deliberate difference goes in the positioning and is tested in the pre-mortem. The medium also changes usability (short sessions on a phone, longer ones at a desk), feasibility (native apps cost more) and go-to-market (app stores, IT approval, single sign-on).
+
 ## 3. Strategic fit (`fit`)
 Link to a stated strategy, goal or OKR, and cite it. If no strategy document exists, say so: fit is then opinion-level at best.
 

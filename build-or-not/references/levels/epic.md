@@ -9,7 +9,7 @@ Aim for 30-60 minutes.
 3. How we know (analytics, research, sales and CS input)
 4. Cost: team, duration, ongoing cost; **cost of delay** (what we lose per month by waiting)
 5. Fit: strategy or OKR it serves, with the source
-6. Dependencies and constraints (other teams, platforms, deadlines, compliance)
+6. Dependencies and constraints (other teams, platforms, deadlines, compliance). Where users will meet it: which surface (web app, mobile app, email, Slack or Teams, an integration), and whether that's where they already are
 7. Slicing: the smallest slice that tests the riskiest assumption
 8. Alternatives, including do nothing
 

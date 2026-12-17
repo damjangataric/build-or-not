@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Guidance: ask what return is expected (revenue, savings, references, hiring, learning) before pricing; ask about the delivery platform (web, iOS, Android) and what the first version ships on; check whether a smaller slice is a one-way door (tenancy, data model, platform) and prefer an architecture-ready, feature-light slice; let the user choose where the case against the call appears, as long as it stays on the page; keep the question to 15 words or fewer.
 
 ### Changed
-- The question heading can run to 40 characters a line (was 24), so long questions no longer wrap into a narrow column.
+- The question heading uses the full page width (it was capped at 24 characters a line and balanced), so long questions no longer wrap into a narrow column.
 - In print, the two top cards stack instead of splitting across pages.
 - Decision page copy and layout reviewed with the unslop writing guardrail: plain section labels ("Kill criteria", "Options considered", "Plan if we build"), no all-caps labels, one boxed level instead of nested cards, warnings without metaphors.
 - Page guide gains a writing check for generated text (checkable facts, no metaphors as verdicts, no em dashes, ratios that add up), and runs the unslop skill when it is installed.

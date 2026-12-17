@@ -198,10 +198,19 @@ def render(d, theme, verdict_colours=None):
     for r in sorted(d.get("risks", []), key=lambda x: order.get(x.get("risk"), 9)):
         name, q = RISK_Q[r["risk"]]
         s = D.strongest(d, r.get("evidence"))
+        extra = ""
+        for a in r.get("by_audience") or []:
+            extra += (f'<span class="aud"><span class="aud-h">{e(a.get("audience"))}: '
+                      f'<span class="pill r-{e(a.get("rating"))}">{e(str(a.get("rating", "")).capitalize())}</span></span> '
+                      f'{t(a.get("summary"))}{chips(a.get("evidence"), idx) if a.get("evidence") else ""}</span>')
+        dif = d.get("differentiator") or {}
+        if dif.get("text") and dif.get("risk", "value") == r["risk"]:
+            who = f' ({e(dif["by"])})' if dif.get("by") else ""
+            extra += f'<span class="edge"><span class="aud-h">Our edge, in our view{who}:</span> {t(dif["text"])}</span>'
         rrows.append(f"""<tr>
   <th scope="row"><span class="rname">{e(name)}</span><span class="rq">{e(q)}</span></th>
   <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span></td>
-  <td class="rsum">{e(r['summary'])}</td>
+  <td class="rsum">{t(r['summary'])}{extra}</td>
   <td class="rev">{meter(s)}{chips(r.get('evidence'), idx)}</td>
 </tr>""")
     parts.append(section("The four risks", f"""<div class="tablewrap"><table class="risks">

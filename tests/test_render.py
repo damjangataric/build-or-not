@@ -226,6 +226,27 @@ class RenderTests(unittest.TestCase):
         self.assertIn('<dt>Recommended</dt><dd><a class="optref" href="#opt-a">Option A</a>', page)
         self.assertEqual([R.opt_key(i) for i in (0, 25, 26)], ["A", "Z", "AA"])
 
+    def test_skipped_field_must_stay_empty(self):
+        d = sample()
+        d["skipped"] = ["decider"]
+        self.assertTrue(any("decider was skipped" in x for x in D.check(d)))
+        del d["decider"]
+        self.assertEqual(D.check(d), [])
+
+    def test_dual_purpose_and_differentiator_render(self):
+        d = sample()
+        d["audience"] = "both"
+        d["risks"][0]["by_audience"] = [
+            {"audience": "Internal (our team)", "rating": "low", "summary": "The team needs it and will use it daily.", "evidence": ["E3"]},
+            {"audience": "External market", "rating": "high", "summary": "No company has been asked to pay yet."}]
+        d["differentiator"] = {"text": "Board-game style progress view", "risk": "value", "by": "Product leader"}
+        self.assertEqual(D.check(d), [])
+        page = R.render(d, T.default())
+        self.assertIn("Internal (our team)", page)
+        self.assertIn("Our edge, in our view (Product leader):", page)
+        d["risks"][0]["by_audience"][0]["rating"] = "huge"
+        self.assertTrue(D.check(d))
+
     def test_cli_refuses_broken_file(self):
         d = sample()
         del d["verdict"]

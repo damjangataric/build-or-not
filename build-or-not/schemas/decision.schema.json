@@ -16,6 +16,12 @@
     "decider": {"type": "string"},
     "prepared_by": {"type": "string"},
     "lang": {"type": "string", "default": "en"},
+    "audience": {"enum": ["internal", "external", "both"], "description": "Who uses it: our own teams, an external market, or both (dual-purpose)."},
+    "skipped": {"type": "array", "items": {"type": "string"}, "description": "Fields the user chose to skip, such as decider and decide_by. They must stay empty."},
+    "differentiator": {
+      "type": "object", "required": ["text"],
+      "properties": {"text": {"type": "string"}, "risk": {"enum": ["value", "usability", "feasibility", "viability"]}, "by": {"type": "string"}}
+    },
     "verdict": {
       "type": "object",
       "required": ["call", "confidence", "summary"],
@@ -53,7 +59,14 @@
           "risk": {"enum": ["value", "usability", "feasibility", "viability"]},
           "rating": {"enum": ["low", "medium", "high"]},
           "summary": {"type": "string"},
-          "evidence": {"$ref": "#/$defs/ids"}
+          "evidence": {"$ref": "#/$defs/ids"},
+          "by_audience": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["audience", "rating", "summary"],
+              "properties": {"audience": {"type": "string"}, "rating": {"enum": ["low", "medium", "high"]}, "summary": {"type": "string"}, "evidence": {"$ref": "#/$defs/ids"}}
+            }
+          }
         }
       }
     },

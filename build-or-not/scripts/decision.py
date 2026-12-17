@@ -108,6 +108,12 @@ def check(d):
         _need(r, "summary", where, p)
         seen.add(r.get("risk"))
         cited(r, where)
+        for j, a in enumerate(r.get("by_audience") or []):
+            w = f"{where}.by_audience[{j}]"
+            _need(a, "audience", w, p)
+            _enum(a.get("rating"), RATINGS, f"{w}.rating", p)
+            _need(a, "summary", w, p)
+            cited(a, w)
     missing = [r for r in RISKS if r not in seen]
     if missing:
         p.append(f"risks: rate all four risks; missing {', '.join(missing)}")
@@ -125,6 +131,17 @@ def check(d):
             p.append(f"evidence[{i}] describes something missing ({ev.get('claim')!r}); put it in gaps, not evidence")
     if d.get("gaps") is not None and not isinstance(d.get("gaps"), list):
         p.append("gaps should be a list of strings")
+
+    _enum(d.get("audience", "external"), ("internal", "external", "both"), "decision.audience", p)
+    dif = d.get("differentiator")
+    if dif is not None:
+        if not isinstance(dif, dict) or not dif.get("text"):
+            p.append("differentiator needs a text")
+        elif dif.get("risk") is not None:
+            _enum(dif.get("risk"), RISKS, "differentiator.risk", p)
+    for key in d.get("skipped") or []:
+        if d.get(key) not in (None, "", []):
+            p.append(f"{key} was skipped by the user but has a value ({d.get(key)!r}); leave it out instead of guessing")
 
     call = v.get("call")
     if call == "not-yet" and not d.get("flip_facts"):

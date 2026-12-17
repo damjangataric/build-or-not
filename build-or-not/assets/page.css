@@ -131,6 +131,11 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .risks th[scope=row] { width: 30%; font-weight: 400; }
 .rname { display: block; font-weight: 600; color: var(--primary); }
 .rq { display: block; font-size: var(--text-sm); color: var(--muted); }
+.aud, .edge { display: block; margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px dashed var(--border); font-size: 15px; }
+.aud-h { font-weight: 600; }
+.aud .chips, .edge .chips { margin-left: var(--space-2xs); }
+.aud .pill { font-size: var(--text-xs); padding: 0 6px; }
+.edge { color: var(--text); }
 .rev { width: 160px; }
 .rev .chips { margin-top: var(--space-xs); display: flex; }
 .pill { display: inline-block; font-size: var(--text-sm); font-weight: 600; padding: 2px var(--space-xs); border-radius: 999px; white-space: nowrap; }

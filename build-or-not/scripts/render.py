@@ -6,6 +6,7 @@ Usage:
   python render.py decision.json -o decision.html
   python render.py decision.json -o decision.html --brand path/to/acme-brand      use a brand-system pack
   python render.py decision.json -o decision.html --style style.json              use a style given on the spot
+  python render.py decision.json -o decision.html --pdf                           also save decision.pdf (needs Chrome, Chromium or Edge)
   python render.py decision.json --check                                          only check the file
 
 The page refuses to render while decision.json has problems (see decision.py), so a broken
@@ -162,7 +163,7 @@ def render(d, theme, verdict_colours=None):
 
     top = f"""
 <header class="top">
-  {f'<div class="brandline">{logo}</div>' if logo else ''}
+  <div class="brandline">{logo}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
   <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
@@ -327,6 +328,47 @@ def render(d, theme, verdict_colours=None):
 """
 
 
+CHROME_CANDIDATES = [
+    "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "/opt/pw-browsers/chromium",
+]
+
+
+def find_browser():
+    import glob
+    import shutil
+    for c in CHROME_CANDIDATES:
+        path = shutil.which(c) or (c if os.path.isfile(c) else None)
+        if path:
+            return path
+    for pattern in ("/opt/pw-browsers/chromium-*/chrome-linux*/chrome", os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")):
+        hits = sorted(glob.glob(pattern))
+        if hits:
+            return hits[-1]
+    return None
+
+
+def save_pdf(html_path, pdf_path):
+    """Print the page to an A4 PDF with a headless Chrome, Chromium or Edge, if one is installed. Returns an error or None."""
+    import subprocess
+    browser = find_browser()
+    if not browser:
+        return "no Chrome, Chromium or Edge found: open the page and use its Save as PDF button"
+    url = "file://" + os.path.abspath(html_path).replace(os.sep, "/")
+    cmd = [browser, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+           "--virtual-time-budget=4000", f"--print-to-pdf={os.path.abspath(pdf_path)}", url]
+    try:
+        subprocess.run(cmd, check=True, capture_output=True, timeout=90)
+    except (OSError, subprocess.SubprocessError) as err:
+        return f"the browser could not print the page ({err}); open the page and use its Save as PDF button"
+    return None if os.path.isfile(pdf_path) else "the browser did not write a PDF; open the page and use its Save as PDF button"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("decision")
@@ -336,6 +378,8 @@ def main(argv=None):
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
                     help="verdict box in the brand accent, or in the call colours (green, blue, amber, red). "
                          "Default: brand with a brand pack or style, semantic otherwise")
+    ap.add_argument("--pdf", nargs="?", const="", metavar="FILE",
+                    help="also save an A4 PDF (default: next to the page) using a headless Chrome, Chromium or Edge")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
 
@@ -362,6 +406,10 @@ def main(argv=None):
         print("  theme note:", n)
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
+    if a.pdf is not None:
+        pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
+        err = save_pdf(out, pdf)
+        print(f"Wrote {pdf}" if not err else f"  pdf note: {err}")
     return 0
 
 

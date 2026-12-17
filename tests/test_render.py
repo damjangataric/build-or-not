@@ -255,6 +255,11 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(any("email address" in f for f in flags))
         self.assertTrue(any("in confidence" in f for f in flags))
 
+    def test_save_as_pdf_button(self):
+        page = R.render(sample(), T.default())
+        self.assertIn('class="pdf-btn" onclick="window.print()"', page)
+        self.assertIn(".pdf-btn { display: none; }", page)
+
     def test_cli_refuses_broken_file(self):
         d = sample()
         del d["verdict"]

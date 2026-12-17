@@ -77,6 +77,7 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 
 ```
 python scripts/render.py decision.json -o decision.html                       # default look
+python scripts/render.py decision.json -o decision.html --pdf                 # also decision.pdf
 python scripts/render.py decision.json -o decision.html --brand <pack folder or .zip>  # brand-system pack
 python scripts/render.py decision.json -o decision.html --style style.json     # style given now
 ```
@@ -90,7 +91,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for the verdict box, rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
-- For a PDF, the page prints cleanly from any browser (A4). If a headless browser is available, you can make the PDF yourself.
+- **PDF.** Add `--pdf` to save `decision.pdf` next to the page (A4) with a headless Chrome, Chromium or Edge, and give the user both files. If no browser is found, say so: the page has a **Save as PDF** button (it opens the print dialog; the button itself doesn't print). In a preview that blocks printing, open the HTML file in a browser first.
 
 ## Rules
 - **Evidence on every claim.** Every reason, rating and number cites evidence ids. If something has no source, it's an assumption: list it under `assumptions`, with who made it. Things nobody knows yet go in `gaps`, not in `evidence`.

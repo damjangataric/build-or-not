@@ -124,6 +124,56 @@ class ThemeTests(unittest.TestCase):
         own = T.resolve(style={"font": "Georgia", "heading_font": "Georgia"})
         self.assertEqual(T.font_faces(own), "")
 
+    def _tokens_pack(self, tmp, accent="#FCAB01"):
+        os.makedirs(os.path.join(tmp, "assets", "logo"))
+        png = os.path.join(tmp, "assets", "logo", "primary.png")
+        with open(png, "wb") as fh:
+            fh.write(b"\x89PNG\r\n\x1a\n")
+        with open(os.path.join(tmp, "brand.json"), "w") as fh:
+            json.dump({"brand": {"name": "Hive"},
+                       "logo": {"variants": [
+                           {"file": "assets/logo/negative.png", "background": "dark"},
+                           {"file": "assets/logo/primary.png", "background": "light", "primary": True}]},
+                       "typography": {"fonts": [{"family": "Lexend", "role": "body", "source": "google-fonts"}]}}, fh)
+        hexv = {"$type": "color", "$value": {"colorSpace": "srgb", "components": [0, 0, 0], "hex": accent}}
+        with open(os.path.join(tmp, "tokens.json"), "w") as fh:
+            json.dump({"color": {"brand": {"honey": hexv, "ink": {"$value": "#111111"}, "paper": {"$value": "#FFFFFF"}},
+                                 "role": {"accent": {"$value": "{color.brand.honey}"}, "text": {"$value": "{color.brand.ink}"},
+                                          "primary": {"$value": "{color.brand.ink}"}, "surface": {"$value": "{color.brand.paper}"}}},
+                       "font": {"family": {"body": {"$value": ["Lexend", "sans-serif"]}}}}, fh)
+
+    def test_tokens_only_pack_with_png_logo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tokens_pack(tmp)
+            self.assertTrue(T.is_brand_pack(tmp))
+            th = T.resolve(brand=tmp)
+            self.assertEqual(th["name"], "Hive")
+            self.assertEqual(th["vars"]["accent"], "#FCAB01")
+            self.assertTrue(th["logo"].startswith("data:image/png;base64,"))
+            self.assertEqual(th["font_links"], ["https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap"])
+
+    def test_light_accent_stays_as_fill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tokens_pack(tmp)
+            v = T.resolve(brand=tmp)["vars"]
+            self.assertEqual(v["accent"], "#FCAB01")
+            self.assertGreaterEqual(T.contrast(v["accent-ink"], v["bg"]), 4.5)
+            self.assertGreaterEqual(T.contrast(v["on-accent"], v["accent"]), 4.5)
+
+    def test_zipped_pack(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = os.path.join(tmp, "hive-brand")
+            os.makedirs(pack)
+            self._tokens_pack(pack)
+            z = os.path.join(tmp, "hive.zip")
+            with zipfile.ZipFile(z, "w") as zf:
+                for root, _, files in os.walk(pack):
+                    for f in files:
+                        full = os.path.join(root, f)
+                        zf.write(full, os.path.relpath(full, tmp))
+            self.assertEqual(T.resolve(brand=z)["name"], "Hive")
+
 
 class RenderTests(unittest.TestCase):
     def test_renders_every_verdict(self):
@@ -145,6 +195,17 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("<link", page)
         self.assertNotIn("src=\"http", page)
 
+    def test_brand_page_links_only_google_fonts(self):
+        th = T.resolve(style={"accent": "#FCAB01", "font": "Lexend", "google_fonts": ["Lexend"]})
+        page = R.render(sample(), th)
+        hrefs = [h for h in __import__("re").findall(r'<link [^>]*href="([^"]+)"', page)]
+        self.assertTrue(hrefs)
+        self.assertTrue(all(h.startswith("https://fonts.g") for h in hrefs))
+        self.assertIn('<body class="brand">', page)
+        self.assertIn("verdict v-build-smaller in-brand", page)
+        self.assertNotIn("v-build-smaller in-brand", R.render(sample(), th, "semantic"))
+        self.assertNotIn("v-build-smaller in-brand", R.render(sample(), T.default()))
+
     def test_header_is_a_document_line(self):
         d = sample()
         page = R.render(d, T.default())
@@ -164,6 +225,35 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn('href="#opt-z"', page)
         self.assertIn('<dt>Recommended</dt><dd><a class="optref" href="#opt-a">Option A</a>', page)
         self.assertEqual([R.opt_key(i) for i in (0, 25, 26)], ["A", "Z", "AA"])
+
+    def test_skipped_field_must_stay_empty(self):
+        d = sample()
+        d["skipped"] = ["decider"]
+        self.assertTrue(any("decider was skipped" in x for x in D.check(d)))
+        del d["decider"]
+        self.assertEqual(D.check(d), [])
+
+    def test_dual_purpose_and_differentiator_render(self):
+        d = sample()
+        d["audience"] = "both"
+        d["risks"][0]["by_audience"] = [
+            {"audience": "Internal (our team)", "rating": "low", "summary": "The team needs it and will use it daily.", "evidence": ["E3"]},
+            {"audience": "External market", "rating": "high", "summary": "No company has been asked to pay yet."}]
+        d["differentiator"] = {"text": "Board-game style progress view", "risk": "value", "by": "Product leader"}
+        self.assertEqual(D.check(d), [])
+        page = R.render(d, T.default())
+        self.assertIn("Internal (our team)", page)
+        self.assertIn("Our edge, in our view (Product leader):", page)
+        d["risks"][0]["by_audience"][0]["rating"] = "huge"
+        self.assertTrue(D.check(d))
+
+    def test_sharing_flags(self):
+        self.assertEqual(D.sharing_flags(sample()), [])
+        d = sample()
+        d["reasons"][1] = {"text": "Between us, the sales lead is against it; mail ana@example.com", "evidence": []}
+        flags = D.sharing_flags(d)
+        self.assertTrue(any("email address" in f for f in flags))
+        self.assertTrue(any("in confidence" in f for f in flags))
 
     def test_cli_refuses_broken_file(self):
         d = sample()

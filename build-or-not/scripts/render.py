@@ -105,7 +105,9 @@ def section(title, body, sid=None, kicker=None):
     return f'<section{f" id={chr(34)}{sid}{chr(34)}" if sid else ""}><h2>{e(title)}</h2>{k}{body}</section>'
 
 
-def render(d, theme):
+def render(d, theme, verdict_colours=None):
+    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
+    Default: brand under a brand theme, semantic otherwise."""
     idx = D.evidence_index(d)
     v = d["verdict"]
     call = v["call"]
@@ -115,6 +117,7 @@ def render(d, theme):
 
     # ----- header and verdict -----
     logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
+    in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
     docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("Decision", e(d["title"])),
         ("Level", LEVEL_NAME[level]),
@@ -163,7 +166,7 @@ def render(d, theme):
   <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
-<div class="verdict v-{call}">
+<div class="verdict v-{call}{in_brand}">
   <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span></div>
   <div class="v-body">
     <p class="v-summary">{t(v["summary"])}</p>
@@ -195,10 +198,19 @@ def render(d, theme):
     for r in sorted(d.get("risks", []), key=lambda x: order.get(x.get("risk"), 9)):
         name, q = RISK_Q[r["risk"]]
         s = D.strongest(d, r.get("evidence"))
+        extra = ""
+        for a in r.get("by_audience") or []:
+            extra += (f'<span class="aud"><span class="aud-h">{e(a.get("audience"))}: '
+                      f'<span class="pill r-{e(a.get("rating"))}">{e(str(a.get("rating", "")).capitalize())}</span></span> '
+                      f'{t(a.get("summary"))}{chips(a.get("evidence"), idx) if a.get("evidence") else ""}</span>')
+        dif = d.get("differentiator") or {}
+        if dif.get("text") and dif.get("risk", "value") == r["risk"]:
+            who = f' ({e(dif["by"])})' if dif.get("by") else ""
+            extra += f'<span class="edge"><span class="aud-h">Our edge, in our view{who}:</span> {t(dif["text"])}</span>'
         rrows.append(f"""<tr>
   <th scope="row"><span class="rname">{e(name)}</span><span class="rq">{e(q)}</span></th>
   <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span></td>
-  <td class="rsum">{e(r['summary'])}</td>
+  <td class="rsum">{t(r['summary'])}{extra}</td>
   <td class="rev">{meter(s)}{chips(r.get('evidence'), idx)}</td>
 </tr>""")
     parts.append(section("The four risks", f"""<div class="tablewrap"><table class="risks">
@@ -285,6 +297,13 @@ def render(d, theme):
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
     faces = T.font_faces(theme)
+    body_class = ' class="brand"' if theme.get("brand") else ""
+    links = theme.get("font_links") or []
+    font_links = ""
+    if links:
+        font_links = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+                      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                      + "".join(f'<link rel="stylesheet" href="{e(u)}">\n' for u in links))
     return f"""<!DOCTYPE html>
 <html lang="{e(d.get('lang', 'en'))}">
 <head>
@@ -293,11 +312,12 @@ def render(d, theme):
 <meta name="generator" content="build-or-not">
 <meta name="description" content="{e(label)}: {e(v['summary'])}">
 <title>{e(label)}: {e(d['title'])}</title>
+{font_links}
 <style>{faces}
 {vars_css}
 {css}</style>
 </head>
-<body>
+<body{body_class}>
 <main class="page">
 {''.join(parts)}
 {footer}
@@ -311,8 +331,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("decision")
     ap.add_argument("-o", "--out")
-    ap.add_argument("--brand", help="folder of a brand-system pack (has brand.json and css/brand.css)")
+    ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
+    ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
+                    help="verdict box in the brand accent, or in the call colours (green, blue, amber, red). "
+                         "Default: brand with a brand pack or style, semantic otherwise")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
 
@@ -333,10 +356,12 @@ def main(argv=None):
     th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".")
     out = a.out or os.path.splitext(a.decision)[0] + ".html"
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(render(d, th))
+        fh.write(render(d, th, a.verdict_colours))
     print(f"Wrote {out} (theme: {th['name']})")
     for n in th["notes"]:
         print("  theme note:", n)
+    for n in D.sharing_flags(d):
+        print("  sharing note:", n)
     return 0
 
 

@@ -108,6 +108,12 @@ def check(d):
         _need(r, "summary", where, p)
         seen.add(r.get("risk"))
         cited(r, where)
+        for j, a in enumerate(r.get("by_audience") or []):
+            w = f"{where}.by_audience[{j}]"
+            _need(a, "audience", w, p)
+            _enum(a.get("rating"), RATINGS, f"{w}.rating", p)
+            _need(a, "summary", w, p)
+            cited(a, w)
     missing = [r for r in RISKS if r not in seen]
     if missing:
         p.append(f"risks: rate all four risks; missing {', '.join(missing)}")
@@ -125,6 +131,17 @@ def check(d):
             p.append(f"evidence[{i}] describes something missing ({ev.get('claim')!r}); put it in gaps, not evidence")
     if d.get("gaps") is not None and not isinstance(d.get("gaps"), list):
         p.append("gaps should be a list of strings")
+
+    _enum(d.get("audience", "external"), ("internal", "external", "both"), "decision.audience", p)
+    dif = d.get("differentiator")
+    if dif is not None:
+        if not isinstance(dif, dict) or not dif.get("text"):
+            p.append("differentiator needs a text")
+        elif dif.get("risk") is not None:
+            _enum(dif.get("risk"), RISKS, "differentiator.risk", p)
+    for key in d.get("skipped") or []:
+        if d.get(key) not in (None, "", []):
+            p.append(f"{key} was skipped by the user but has a value ({d.get(key)!r}); leave it out instead of guessing")
 
     call = v.get("call")
     if call == "not-yet" and not d.get("flip_facts"):
@@ -168,3 +185,33 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+
+
+SENSITIVE = [
+    (r"[\w.+-]+@[\w-]+\.[\w.]+", "an email address"),
+    (r"\+?\d[\d ()-]{8,}\d", "a phone number"),
+    (r"\b(between us|off the record|in confidence|confidential|don'?t tell|not for sharing|rumou?r)\b", "something said in confidence"),
+    (r"\b(salary|salaries|performance review|sick leave|fired|firing|lay ?offs?|redundanc\w*)\b", "people data"),
+]
+
+
+def sharing_flags(d):
+    """Text on the page that may not be meant for its readers. A prompt for the sharing check, not a verdict."""
+    import re as _re
+    out = []
+
+    def scan(value, where):
+        if isinstance(value, str):
+            for pat, kind in SENSITIVE:
+                m = _re.search(pat, value, _re.I)
+                if m:
+                    out.append(f"{where} has {kind} ({m.group(0)!r}): ask before sharing")
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                if k not in ("skipped", "date", "decide_by", "level", "status", "lang", "schema_version"):
+                    scan(v, f"{where}.{k}" if where else k)
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                scan(v, f"{where}[{i}]")
+    scan(d, "")
+    return out

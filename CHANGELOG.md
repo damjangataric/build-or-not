@@ -4,7 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added (from the first real run, a product-level decision)
+- Brand packs without `css/brand.css`: the theme reads brand-system `tokens.json` (colour roles, font families, radius), takes PNG or JPG logos and picks the light-background variant marked primary in `brand.json`. `--brand` also takes a zipped pack, and the skill asks once for an upload when no pack is installed.
+- Brand fonts from Google Fonts load on the page (`brand.json` font source `google-fonts`, or `google_fonts` in a style given on the spot).
+- Light brand accents (such as yellow) stay on the page as fills: verdict box, a rule under the question, section marks, the chosen option. Only links switch to a darker colour.
+- With a brand pack or style the verdict box uses the brand accent; `--verdict-colours semantic` keeps the green, blue, amber and red call colours.
+- Dual-purpose products: `audience` (internal, external, both) and per-audience value and viability ratings (`by_audience`), shown in the risk table.
+- `differentiator`: the user's view of what sets the idea apart, shown in its risk row; the pre-mortem must test it.
+- Sharing check before the final page (`references/sharing.md`): the user can speak candidly, and anything sensitive (views about named people, personal motives, things said in confidence, people data, client names, confidential numbers) reaches the page only after they choose keep, rewrite or remove. The renderer prints `sharing note` lines for emails, phone numbers and confidence markers.
+- Competitor comparison on how a product wins, not only what it offers: medium and channel (mobile app, web, Slack or Teams, email, a host platform), buyer and user, pricing model, core mechanic and content source. The skill asks where the user's idea stands on each, and puts undecided ones in gaps. Epics also ask which surface users will meet the work on.
+- `skipped`: questions the user skipped stay empty; the checker refuses a skipped field that has a value.
+- Guidance: ask what return is expected (revenue, savings, references, hiring, learning) before pricing; ask about the delivery platform (web, iOS, Android) and what the first version ships on; check whether a smaller slice is a one-way door (tenancy, data model, platform) and prefer an architecture-ready, feature-light slice; let the user choose where the case against the call appears, as long as it stays on the page; keep the question to 15 words or fewer.
+
 ### Changed
+- The question heading can run to 40 characters a line (was 24), so long questions no longer wrap into a narrow column.
+- In print, the two top cards stack instead of splitting across pages.
 - Decision page copy and layout reviewed with the unslop writing guardrail: plain section labels ("Kill criteria", "Options considered", "Plan if we build"), no all-caps labels, one boxed level instead of nested cards, warnings without metaphors.
 - Page guide gains a writing check for generated text (checkable facts, no metaphors as verdicts, no em dashes, ratios that add up), and runs the unslop skill when it is installed.
 - Page design polished with the Hallmark floor rules: every colour and size from tokens on a 4px scale, visible keyboard focus, no side stripes, no eyebrow or dot-joined meta line (a hairline document line instead), balanced headings, a tinted page background, darker evidence chips that pass 4.5:1, and a meta description.

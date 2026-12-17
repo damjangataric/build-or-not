@@ -360,6 +360,8 @@ def main(argv=None):
     print(f"Wrote {out} (theme: {th['name']})")
     for n in th["notes"]:
         print("  theme note:", n)
+    for n in D.sharing_flags(d):
+        print("  sharing note:", n)
     return 0
 
 

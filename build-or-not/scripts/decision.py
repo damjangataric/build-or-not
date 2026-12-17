@@ -185,3 +185,33 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+
+
+SENSITIVE = [
+    (r"[\w.+-]+@[\w-]+\.[\w.]+", "an email address"),
+    (r"\+?\d[\d ()-]{8,}\d", "a phone number"),
+    (r"\b(between us|off the record|in confidence|confidential|don'?t tell|not for sharing|rumou?r)\b", "something said in confidence"),
+    (r"\b(salary|salaries|performance review|sick leave|fired|firing|lay ?offs?|redundanc\w*)\b", "people data"),
+]
+
+
+def sharing_flags(d):
+    """Text on the page that may not be meant for its readers. A prompt for the sharing check, not a verdict."""
+    import re as _re
+    out = []
+
+    def scan(value, where):
+        if isinstance(value, str):
+            for pat, kind in SENSITIVE:
+                m = _re.search(pat, value, _re.I)
+                if m:
+                    out.append(f"{where} has {kind} ({m.group(0)!r}): ask before sharing")
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                if k not in ("skipped", "date", "decide_by", "level", "status", "lang", "schema_version"):
+                    scan(v, f"{where}.{k}" if where else k)
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                scan(v, f"{where}[{i}]")
+    scan(d, "")
+    return out

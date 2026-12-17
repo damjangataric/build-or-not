@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - With a brand pack or style the verdict box uses the brand accent; `--verdict-colours semantic` keeps the green, blue, amber and red call colours.
 - Dual-purpose products: `audience` (internal, external, both) and per-audience value and viability ratings (`by_audience`), shown in the risk table.
 - `differentiator`: the user's view of what sets the idea apart, shown in its risk row; the pre-mortem must test it.
+- Sharing check before the final page (`references/sharing.md`): the user can speak candidly, and anything sensitive (views about named people, personal motives, things said in confidence, people data, client names, confidential numbers) reaches the page only after they choose keep, rewrite or remove. The renderer prints `sharing note` lines for emails, phone numbers and confidence markers.
 - `skipped`: questions the user skipped stay empty; the checker refuses a skipped field that has a value.
 - Guidance: ask what return is expected (revenue, savings, references, hiring, learning) before pricing; ask about the delivery platform (web, iOS, Android) and what the first version ships on; check whether a smaller slice is a one-way door (tenancy, data model, platform) and prefer an architecture-ready, feature-light slice; let the user choose where the case against the call appears, as long as it stays on the page; keep the question to 15 words or fewer.
 

@@ -247,6 +247,14 @@ class RenderTests(unittest.TestCase):
         d["risks"][0]["by_audience"][0]["rating"] = "huge"
         self.assertTrue(D.check(d))
 
+    def test_sharing_flags(self):
+        self.assertEqual(D.sharing_flags(sample()), [])
+        d = sample()
+        d["reasons"][1] = {"text": "Between us, the sales lead is against it; mail ana@example.com", "evidence": []}
+        flags = D.sharing_flags(d)
+        self.assertTrue(any("email address" in f for f in flags))
+        self.assertTrue(any("in confidence" in f for f in flags))
+
     def test_cli_refuses_broken_file(self):
         d = sample()
         del d["verdict"]

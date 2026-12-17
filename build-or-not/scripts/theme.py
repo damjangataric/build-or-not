@@ -9,6 +9,9 @@ import base64
 import json
 import os
 import re
+import tempfile
+import urllib.parse
+import zipfile
 
 DEFAULT = {
     "name": "Default",
@@ -20,12 +23,16 @@ DEFAULT = {
         "muted": "#5A6170",
         "primary": "#1D3557",
         "accent": "#2563EB",
+        "accent-ink": "#2563EB",
+        "on-accent": "#FBFBF9",
         "font-body": '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         "font-heading": '"Piazzolla", Georgia, "Times New Roman", serif',
         "radius": "10px",
     },
     "logo": None,
     "notes": [],
+    "brand": False,
+    "font_links": [],
 }
 
 # Maps brand-system's CSS variables (css/brand.css) to ours.
@@ -41,7 +48,22 @@ BRAND_MAP = {
     "font-heading": ["--font-heading", "--font-body"],
     "radius": ["--radius-lg", "--radius-md"],
 }
-LOGO_ORDER = ["horizontal-full.svg", "horizontal-mono.svg", "wordmark-full.svg", "symbol-full.svg"]
+# Maps brand-system's tokens.json roles (packs made without css/brand.css) to ours.
+TOKEN_MAP = {
+    "bg": ["color.role.surface", "color.role.background"],
+    "surface": ["color.role.background", "color.neutral.100", "color.neutral.50"],
+    "border": ["color.role.border", "color.neutral.200"],
+    "text": ["color.role.text", "color.neutral.900"],
+    "muted": ["color.role.text-muted", "color.neutral.600"],
+    "primary": ["color.role.primary"],
+    "accent": ["color.role.accent"],
+    "on-accent": ["color.role.on-accent"],
+    "font-body": ["font.family.body"],
+    "font-heading": ["font.family.heading", "font.family.body"],
+    "radius": ["radius.lg", "radius.md"],
+}
+LOGO_ORDER = ["horizontal-full", "horizontal-mono", "wordmark-full", "symbol-full"]
+LOGO_EXT = (".svg", ".png", ".jpg", ".jpeg")
 
 
 # ---------- colour helpers ----------
@@ -89,11 +111,13 @@ def read_brand_css(path):
 
 
 def is_brand_pack(folder):
-    return os.path.isfile(os.path.join(folder, "brand.json")) and os.path.isfile(os.path.join(folder, "css", "brand.css"))
+    """A brand-system pack: brand.json plus css/brand.css or tokens.json (older packs have only the tokens)."""
+    return os.path.isfile(os.path.join(folder, "brand.json")) and (
+        os.path.isfile(os.path.join(folder, "css", "brand.css")) or os.path.isfile(os.path.join(folder, "tokens.json")))
 
 
 def find_brand_packs(search_dirs):
-    """Brand-system packs (folders with brand.json and css/brand.css) directly inside the given folders."""
+    """Brand-system packs directly inside the given folders (or the folders themselves)."""
     found = []
     for base in search_dirs:
         if not os.path.isdir(base):
@@ -108,6 +132,22 @@ def find_brand_packs(search_dirs):
     return found
 
 
+def unpack_brand_zip(path, dest=None):
+    """Unzip an uploaded brand pack and return the folder inside it that holds brand.json."""
+    dest = dest or tempfile.mkdtemp(prefix="brand-pack-")
+    with zipfile.ZipFile(path) as zf:
+        for name in zf.namelist():
+            target = os.path.realpath(os.path.join(dest, name))
+            if not target.startswith(os.path.realpath(dest) + os.sep) and target != os.path.realpath(dest):
+                raise ValueError(f"unsafe path in zip: {name}")
+        zf.extractall(dest)
+    for root, dirs, files in os.walk(dest):
+        dirs[:] = sorted(d for d in dirs if d != "__MACOSX")
+        if is_brand_pack(root):
+            return root
+    raise ValueError(f"no brand pack (brand.json with css/brand.css or tokens.json) inside {path}")
+
+
 def _data_uri(path):
     ext = os.path.splitext(path)[1].lower()
     mime = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}.get(ext)
@@ -117,30 +157,116 @@ def _data_uri(path):
         return f"data:{mime};base64,{base64.b64encode(fh.read()).decode()}"
 
 
+def read_tokens(path):
+    """Flatten a design-tokens file (brand-system tokens.json) to {"color.role.text": "#241E19", ...}, following {refs}."""
+    with open(path, encoding="utf-8") as fh:
+        raw = json.load(fh)
+    flat = {}
+
+    def walk(node, prefix):
+        if isinstance(node, dict):
+            if "$value" in node or ("value" in node and not any(isinstance(v, dict) and ("$value" in v or "value" in v) for v in node.values())):
+                flat[prefix] = node.get("$value", node.get("value"))
+                return
+            for k, v in node.items():
+                if not k.startswith("$"):
+                    walk(v, f"{prefix}.{k}" if prefix else k)
+    walk(raw, "")
+
+    def value(key, depth=0):
+        v = flat.get(key)
+        if isinstance(v, str) and v.startswith("{") and v.endswith("}") and depth < 10:
+            return value(v[1:-1], depth + 1)
+        if isinstance(v, dict) and "hex" in v:
+            return v["hex"]
+        if isinstance(v, dict) and "value" in v and "unit" in v:
+            return f'{v["value"]}{v["unit"]}'
+        if isinstance(v, list):
+            return ", ".join(f'"{f}"' if " " in f and not f.startswith('"') else f for f in (str(x) for x in v))
+        return v
+    return {k: value(k) for k in flat}
+
+
+def _pick_logo(folder, meta):
+    """The logo for a light page: brand.json's primary light variant, else the usual file names, svg or png."""
+    variants = (meta.get("logo") or {}).get("variants") or []
+    light = [v for v in variants if v.get("file") and v.get("background", "light") == "light"]
+    light.sort(key=lambda v: (not v.get("primary"), v.get("colour") != "full", v.get("layout") != "horizontal"))
+    for v in light:
+        path = os.path.join(folder, v["file"])
+        if os.path.isfile(path) and os.path.splitext(path)[1].lower() in LOGO_EXT:
+            return path
+    logo_dir = os.path.join(folder, "assets", "logo")
+    for name in LOGO_ORDER:
+        for ext in LOGO_EXT:
+            path = os.path.join(logo_dir, name + ext)
+            if os.path.isfile(path):
+                return path
+    return None
+
+
+def google_font_links(meta, families):
+    """Stylesheet links for brand fonts that brand.json says come from Google Fonts."""
+    links = []
+    for f in (meta.get("typography") or {}).get("fonts") or []:
+        fam = f.get("family")
+        if fam and str(f.get("source", "")).lower().replace("_", "-") == "google-fonts" and fam in families and fam not in BUNDLED_FONTS:
+            links.append("https://fonts.googleapis.com/css2?family=" + urllib.parse.quote_plus(fam) + ":wght@400;700&display=swap")
+    return sorted(set(links))
+
+
 def from_brand_pack(folder):
-    css = read_brand_css(os.path.join(folder, "css", "brand.css"))
-    theme = {"name": os.path.basename(os.path.normpath(folder)), "vars": dict(DEFAULT["vars"]), "logo": None, "notes": []}
-    for ours, theirs in BRAND_MAP.items():
-        for t in theirs:
-            if css.get(t):
-                theme["vars"][ours] = css[t]
-                break
+    if os.path.isfile(folder) and folder.lower().endswith(".zip"):
+        folder = unpack_brand_zip(folder)
+    theme = {"name": os.path.basename(os.path.normpath(folder)), "vars": dict(DEFAULT["vars"]), "logo": None,
+             "notes": [], "brand": True, "font_links": []}
+    set_keys = set()
+    css_path = os.path.join(folder, "css", "brand.css")
+    if os.path.isfile(css_path):
+        css = read_brand_css(css_path)
+        for ours, theirs in BRAND_MAP.items():
+            for t in theirs:
+                if css.get(t):
+                    theme["vars"][ours] = css[t]
+                    set_keys.add(ours)
+                    break
+    tok_path = os.path.join(folder, "tokens.json")
+    if os.path.isfile(tok_path):
+        try:
+            tok = read_tokens(tok_path)
+        except (OSError, ValueError) as err:
+            tok = {}
+            theme["notes"].append(f"could not read tokens.json: {err}")
+        for ours, theirs in TOKEN_MAP.items():
+            if ours in set_keys:
+                continue
+            for t in theirs:
+                if isinstance(tok.get(t), str) and tok[t]:
+                    theme["vars"][ours] = tok[t]
+                    set_keys.add(ours)
+                    break
+    meta = {}
     try:
         with open(os.path.join(folder, "brand.json"), encoding="utf-8") as fh:
-            theme["name"] = json.load(fh).get("brand", {}).get("name") or theme["name"]
+            meta = json.load(fh)
+        theme["name"] = meta.get("brand", {}).get("name") or theme["name"]
     except (OSError, ValueError):
         pass
-    logo_dir = os.path.join(folder, "assets", "logo")
-    for fn in LOGO_ORDER:
-        if os.path.isfile(os.path.join(logo_dir, fn)):
-            theme["logo"] = _data_uri(os.path.join(logo_dir, fn))
-            break
+    logo = _pick_logo(folder, meta)
+    if logo:
+        theme["logo"] = _data_uri(logo)
+    if "on-accent" not in set_keys:
+        theme["vars"].pop("on-accent", None)
+    families = {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")}
+    theme["font_links"] = google_font_links(meta, families)
     return make_safe(theme)
 
 
 def from_style(style, base_dir="."):
-    """A style given on the spot: {"primary": "#..", "accent": "#..", "text": .., "bg": .., "font": "..", "heading_font": "..", "logo": "path"}."""
-    theme = {"name": style.get("name", "Custom"), "vars": dict(DEFAULT["vars"]), "logo": None, "notes": []}
+    """A style given on the spot: {"primary": "#..", "accent": "#..", "text": .., "bg": .., "font": "..", "heading_font": "..",
+    "google_fonts": ["Lexend"], "logo": "path"}. google_fonts lists the fonts to load from Google Fonts."""
+    theme = {"name": style.get("name", "Custom"), "vars": dict(DEFAULT["vars"]), "logo": None, "notes": [],
+             "brand": bool(style.get("brand", True)), "font_links": []}
     for key in ("primary", "accent", "text", "muted", "bg", "surface", "border"):
         if style.get(key):
             theme["vars"][key] = style[key]
@@ -149,13 +275,20 @@ def from_style(style, base_dir="."):
         theme["vars"]["font-heading"] = theme["vars"]["font-body"]
     if style.get("heading_font"):
         theme["vars"]["font-heading"] = f'{style["heading_font"]}, {DEFAULT["vars"]["font-heading"]}'
+    if style.get("accent"):
+        theme["vars"].pop("on-accent", None)
+    google = style.get("google_fonts") or []
+    if google:
+        theme["font_links"] = google_font_links(
+            {"typography": {"fonts": [{"family": f, "source": "google-fonts"} for f in google]}},
+            {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")})
     if style.get("logo"):
         theme["logo"] = _data_uri(os.path.join(base_dir, style["logo"]))
     return make_safe(theme)
 
 
 def default():
-    return {"name": "Default", "vars": dict(DEFAULT["vars"]), "logo": None, "notes": []}
+    return {"name": "Default", "vars": dict(DEFAULT["vars"]), "logo": None, "notes": [], "brand": False, "font_links": []}
 
 
 def make_safe(theme):
@@ -177,10 +310,19 @@ def make_safe(theme):
         v["muted"] = d["muted"]
     if contrast(v["muted"], v["surface"]) < 4.5:
         v["surface"] = d["surface"]
-    for key in ("primary", "accent"):
-        if contrast(v[key], v["bg"]) < 3:
-            theme["notes"].append(f"{key} {v[key]} on {v['bg']} is under 3:1, used the text colour for headings and links")
-            v[key] = v["text"]
+    if contrast(v["primary"], v["bg"]) < 3:
+        theme["notes"].append(f"primary {v['primary']} on {v['bg']} is under 3:1, used the text colour for headings")
+        v["primary"] = v["text"]
+    # The accent is used two ways. As a fill (verdict badge, rules, marks) it keeps the brand colour, with
+    # on-accent text that reads on it. As text (links) it is used only where it passes 4.5:1.
+    if contrast(v["accent"], v["bg"]) >= 4.5:
+        v["accent-ink"] = v["accent"]
+    else:
+        v["accent-ink"] = v["primary"] if contrast(v["primary"], v["bg"]) >= 4.5 else v["text"]
+        theme["notes"].append(f"accent {v['accent']} is under 4.5:1 as text on {v['bg']}: kept as a fill colour, links use {v['accent-ink']}")
+    on = v.get("on-accent")
+    if not is_hex(on or "") or contrast(on, v["accent"]) < 4.5:
+        v["on-accent"] = max((v["text"], v["bg"], "#111111", "#FBFBF9"), key=lambda c: contrast(c, v["accent"]))
     return theme
 
 

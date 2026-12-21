@@ -1,6 +1,6 @@
 ---
 name: build-or-not
-description: Guides a product leader to a clear, evidence-backed decision on whether to build a feature, an epic or a whole product, and presents it as a polished, shareable decision page (web page that prints to PDF, in the company's brand if a brand pack is installed). Gathers context step by step and suggests where to find it (backlog, PRDs, BRDs, research, Jira, Confluence and other connected tools), rates how strong each piece of evidence is, assesses value, usability, feasibility and viability risk, strategic fit, cost and alternatives, and loops back on the gaps that would change the answer. Use this whenever someone asks "should we build X?", wants a go/no-go, build-or-not, invest-or-not or kill decision, a business case or opportunity assessment for a feature, epic, initiative or product, or wants to pressure-test a roadmap item before committing a team to it, even if they never say "decision".
+description: Guides a product leader to a clear, evidence-backed decision on whether to build a feature, an epic or a whole product, and presents it as a polished, shareable decision page (web page that prints to PDF, in the company's brand if a brand pack is installed). Gathers context step by step and suggests where to find it (backlog, PRDs, BRDs, research, Jira, Confluence and other connected tools), rates how strong each piece of evidence is, assesses value, usability, feasibility and viability risk, strategic fit, cost and alternatives, and loops back on the gaps that would change the answer. Use this whenever someone asks "should we build X?", wants a go/no-go, build-or-not, invest-or-not or kill decision, a business case or opportunity assessment for a feature, epic, initiative or product, wants to pressure-test a roadmap item before committing a team to it, or wants to revisit an earlier build decision now that results are in, even if they never say "decision".
 license: MIT
 metadata:
   author: Damjan Gataric
@@ -13,7 +13,7 @@ metadata:
 Helps CPOs, Heads of Product, and Principal and Senior PMs decide whether something is worth building. It works at three **levels**: feature, epic and product. The run ends in one of four calls, backed by sourced evidence, on a page anyone can read in 30 seconds.
 
 **What it does:** structured context gathering, assessment, a review loop, and a rendered decision page.
-**What it doesn't do:** write the PRD, order a whole roadmap, or plan sprints. After a "build", offer a handoff (for example, a spec skill if one is installed).
+**What it doesn't do:** write the PRD, order a whole roadmap, or plan sprints. After a "build", offer a handoff (for example, a spec skill if one is installed). For an AI feature, it drafts the quality bar and hands on to ship-ai-or-not, which decides whether the built feature is good enough to ship.
 
 ## How the pieces fit
 
@@ -38,6 +38,14 @@ Every call has a confidence of `low`, `medium` or `high`. Low confidence is fine
 ## The process
 
 Keep chat steps short. Ask **one question per turn**, offer numbered options where they help, and show progress (for example, "Context 3/7"). The user can say "skip", "best guess" or "go back" at any time.
+
+### Quick start
+Most users arrive with something in hand. Start from it instead of the full interview:
+- **A Jira key or link, or a Confluence page** (an epic, a PRD, a BRD): read it and what it links to with the connector (`references/context-sources.md`), propose the level, draft `decision.json`, then ask about the gaps in one batch of up to three questions, each with your best guess ("Who decides? My guess: the Head of Product."). The user can answer "yes" or correct one line.
+- **Docs or notes pasted or uploaded**: the same. Read everything first, then ask only what they don't answer.
+- **An earlier `decision.json` or decision page**: this is a revisit. Go to "Revisit an earlier decision" below.
+- **Nothing yet**: start at step 0.
+Render a first page as soon as there is a draft call, even a rough one with gaps marked, and improve it from there. Still run the review loop and the sharing check before the page is final.
 
 ### 0. Start
 1. Ask what the decision is, in one sentence, unless the user already said.
@@ -72,6 +80,23 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 2. Run the **sharing check** in `references/sharing.md`: list anything sensitive the page would show, with a suggested rewrite, and ask the user what may be shared. Change only what they agree to. Run it again whenever new text reaches the page after this point.
 3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the file and a 3-line summary.
 4. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
+5. Tell the user they can come back with this `decision.json` when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
+
+### AI features: hand on to ship-ai-or-not
+If what is being decided is an AI feature (users see or act on model output: drafts, answers, summaries, classifications, agents) and the call is not `dont-build`:
+1. Ask how it can fail in a way that matters to users or the business. Draft 2-5 failure modes in `ai_bar.failure_modes`: a short name, a definition two reviewers would agree on, and the pass rate needed before launch (`target`, 0-100). Mark the ones that can't be traded off (`must_pass`), such as wrong policy, unsafe or legally risky output.
+2. Targets are the user's call. Propose numbers only as a labelled draft and set `proposed_by` to who proposed them ("Claude, not agreed" if the user didn't confirm). Never present a draft bar as agreed.
+3. The page shows the bar with a pointer to **ship-ai-or-not**, which checks a working version against it and makes the ship call. If ship-ai-or-not is installed, offer to hand over: it reads `decision.json` and uses the same field names. If the decision turns out to be about an AI feature that already exists, suggest ship-ai-or-not instead of this skill.
+
+## Revisit an earlier decision
+Use this when the user brings an earlier `decision.json` (or the page and you can find its file), or asks "does the call still hold?".
+1. Start the revisit in a **new file**; the earlier one stays as the record:
+   `python scripts/revisit.py decision.json -o decision-<date>.json`
+   It copies the decision, records the earlier call, confidence and risk ratings in `revisit.previous`, and turns the earlier flip facts, kill criteria and success metrics into `revisit.checks`, all `open`.
+2. Go through the checks with the user, a few at a time. For each, ask what they found and where (read it with a connector when you can). Set `status`: `holds` (checked, nothing changes: the flip fact didn't come true, the criterion wasn't hit, the metric is on track), `triggered` (the flip fact came true, the criterion was hit, the metric was missed) or `open` (no result yet). Write `result` in one line and cite new evidence. The checker refuses a status other than `open` without a result or evidence.
+3. Ask what else changed since (market, strategy, team, cost). Record it in `revisit.changes`, with evidence.
+4. Update the ratings, reasons, options and the call from the new evidence, as in steps 2 and 3. Don't keep the old call out of habit: if a kill criterion was hit or a flip fact came true and the call stays the same, the page warns until you change the call or say in the reasons why it holds.
+5. Set new flip facts, kill criteria and metrics for the next stage, run the sharing check and render. The page opens with what changed since the earlier date, shows "was" next to changed ratings, and keeps the earlier calls in a trail.
 
 ## Rendering
 
@@ -114,7 +139,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - `references/context-sources.md`: where answers live, and how to search connectors
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page sections and how to write each one
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/revisit.py` (start a revisit). Standard library only, Python 3.8+.
 
 ## Frameworks
 Marty Cagan's four product risks; Teresa Torres' opportunity-solution thinking; Itamar Gilad's confidence meter for evidence strength; Gary Klein's pre-mortem; Annie Duke's kill criteria; cost of delay (Don Reinertsen) for epics; Amazon's working-backwards press release for products.

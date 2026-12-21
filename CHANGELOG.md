@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Revisit an earlier decision: `scripts/revisit.py old.json -o new.json` copies the decision, records the earlier call, and turns its flip facts, kill criteria and success metrics into checks (open, holds, triggered). The page opens with what changed since the earlier date, shows "was" next to changed risk ratings and the earlier call in the verdict box, and keeps a trail of earlier calls. It warns when a kill criterion was hit or a flip fact came true but the call stayed the same.
+- AI features: an `ai_bar` with failure modes, definitions and the pass rate needed before launch, shown as "Quality bar for the AI" with a pointer to ship-ai-or-not. Field names match ship-ai-or-not, so it can pick the bar up.
+- Summary strip under the verdict: the four risk ratings with the strength of their evidence, the evidence count and open questions, and a revisit's checks, each linked to its detail.
+- Quick start: a Jira key or link, a Confluence page, pasted docs or an earlier `decision.json` go straight to a first draft, with gap questions asked in one batch with best guesses.
+- Samples: a revisit of the onboarding decision, and an AI reply-drafts feature with a quality bar.
+
+### Changed
+- Evidence moves to a folded appendix at the end of the page (open in print and in the PDF, and opened by any evidence chip); "What we don't know yet" is its own section.
+- On a phone, the metrics, evidence, check and quality-bar tables become labelled cards.
+
 ## [0.1.0] - 2026-12-17
 
 First release.

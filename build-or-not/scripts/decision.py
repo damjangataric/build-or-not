@@ -26,6 +26,14 @@ STRENGTHS = {
 # Evidence a level needs before a "build" call is well supported (PLAN section 5).
 KEY_RISKS = {"feature": ("value",), "epic": ("value",), "product": ("value", "viability")}
 BUILD_BAR = {"feature": 2, "epic": 3, "product": 3}
+# Revisits: what an earlier decision said would change the call, and where each item stands now.
+CHECK_KINDS = ("flip-fact", "kill-criterion", "metric")
+CHECK_STATES = ("open", "holds", "triggered")
+CHECK_WORDS = {
+    "flip-fact": {"open": "Not known yet", "holds": "Checked: the call holds", "triggered": "Came true"},
+    "kill-criterion": {"open": "Not checked yet", "holds": "Not hit", "triggered": "Hit"},
+    "metric": {"open": "No result yet", "holds": "On track", "triggered": "Missed"},
+}
 
 
 def load(path):
@@ -143,6 +151,9 @@ def check(d):
         if d.get(key) not in (None, "", []):
             p.append(f"{key} was skipped by the user but has a value ({d.get(key)!r}); leave it out instead of guessing")
 
+    _check_revisit(d, ids, p)
+    _check_ai_bar(d, ids, p)
+
     call = v.get("call")
     if call == "not-yet" and not d.get("flip_facts"):
         p.append("a 'not-yet' verdict must list the flip_facts that would decide it")
@@ -153,10 +164,92 @@ def check(d):
     return p
 
 
+def _check_revisit(d, ids, p):
+    rv = d.get("revisit")
+    if rv is None:
+        return
+    if not isinstance(rv, dict):
+        p.append("revisit should be an object (start it with scripts/revisit.py)")
+        return
+    prev = rv.get("previous")
+    if not isinstance(prev, dict):
+        p.append("revisit.previous is missing (start the revisit with scripts/revisit.py old.json)")
+    else:
+        for key in ("date", "call"):
+            if not prev.get(key):
+                p.append(f"revisit.previous.{key} is missing")
+        _enum(prev.get("call"), CALLS, "revisit.previous.call", p)
+        _enum(prev.get("confidence"), CONFIDENCE, "revisit.previous.confidence", p)
+        if prev.get("date") and d.get("date") and str(prev["date"]) > str(d["date"]):
+            p.append("revisit.previous.date is later than this decision's date")
+    for i, c in enumerate(rv.get("checks") or []):
+        where = f"revisit.checks[{i}]"
+        _need(c, "item", where, p)
+        _enum(c.get("kind"), CHECK_KINDS, f"{where}.kind", p)
+        _enum(c.get("status", "open"), CHECK_STATES, f"{where}.status", p)
+        for ref in c.get("evidence") or []:
+            if ref not in ids:
+                p.append(f"{where} cites {ref!r}, which is not in the evidence list")
+        if c.get("status", "open") != "open" and not c.get("evidence") and not c.get("result"):
+            p.append(f"{where} is {c.get('status')!r} but says neither what was found (result) nor where (evidence)")
+    for i, c in enumerate(rv.get("changes") or []):
+        where = f"revisit.changes[{i}]"
+        if not isinstance(c, dict) or not c.get("text"):
+            p.append(f"{where} needs a text")
+            continue
+        for ref in c.get("evidence") or []:
+            if ref not in ids:
+                p.append(f"{where} cites {ref!r}, which is not in the evidence list")
+
+
+def _check_ai_bar(d, ids, p):
+    bar = d.get("ai_bar")
+    if bar is None:
+        return
+    if not isinstance(bar, dict):
+        p.append("ai_bar should be an object")
+        return
+    if not bar.get("proposed_by"):
+        p.append("ai_bar.proposed_by is missing: say whose draft the bar is (the user, a named role, or \"Claude, not agreed\")")
+    fms = bar.get("failure_modes") or []
+    if not 1 <= len(fms) <= 10:
+        p.append("ai_bar.failure_modes: give 1 to 10 ways the feature can fail")
+    for i, fm in enumerate(fms):
+        where = f"ai_bar.failure_modes[{i}]"
+        _need(fm, "name", where, p)
+        _need(fm, "definition", where, p)
+        t = fm.get("target")
+        if not isinstance(t, (int, float)) or isinstance(t, bool) or not 0 <= t <= 100:
+            p.append(f"{where}.target should be the pass rate needed before launch, 0-100")
+        for ref in fm.get("evidence") or []:
+            if ref not in ids:
+                p.append(f"{where} cites {ref!r}, which is not in the evidence list")
+
+
+def revisit_summary(d):
+    """(previous call, current call, counts by status) for a revisit, or None."""
+    rv = d.get("revisit")
+    if not isinstance(rv, dict) or not isinstance(rv.get("previous"), dict):
+        return None
+    counts = {s: 0 for s in CHECK_STATES}
+    for c in rv.get("checks") or []:
+        counts[c.get("status", "open")] = counts.get(c.get("status", "open"), 0) + 1
+    return rv["previous"].get("call"), (d.get("verdict") or {}).get("call"), counts
+
+
 def auto_warnings(d):
     """Warnings the page always shows, whatever Claude wrote (D11: product build with an untested key risk)."""
     out = []
     level, call = d.get("level"), (d.get("verdict") or {}).get("call")
+    rs = revisit_summary(d)
+    if rs and rs[0] == call:
+        for c in d["revisit"].get("checks") or []:
+            if c.get("status") == "triggered" and c.get("kind") == "kill-criterion" and call in ("build", "build-smaller"):
+                out.append(f"Kill criterion hit, but the call is still {call.replace('-', ' ')}: \"{c.get('item')}\". "
+                           f"Say why the work continues, or change the call.")
+            elif c.get("status") == "triggered" and c.get("kind") == "flip-fact" and c.get("would_change_to") not in (None, call):
+                out.append(f"A flip fact came true (\"{c.get('item')}\"), but the call has not changed. "
+                           f"Say why it still holds, or change the call.")
     if call not in ("build", "build-smaller"):
         return out
     by_risk = {r.get("risk"): r for r in d.get("risks", [])}

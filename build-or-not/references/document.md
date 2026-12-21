@@ -17,6 +17,7 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `audience`: `internal`, `external` or `both`. For `both`, rate value and viability per audience with `by_audience` (criteria.md section 0).
 - `differentiator`: the user's view of what sets this apart, with the risk row it belongs to.
 - `revisit` (set by `scripts/revisit.py`): each check's `result` is one line with the number or fact found ("58% imported without help"), not "done" or "looks good". `changes` are new facts, each with evidence.
+- `score` (optional): `method` ice or rice, then `impact`, `ease` (ICE) or `reach`, `impact`, `effort` (RICE), each with `value`, `basis` (unit or how it was worked out) and `evidence` or `by`. No `confidence` field: the page works it out from the evidence behind impact (or the value risk).
 - `ai_bar` (AI features only): failure mode names are short nouns ("Wrong policy"); the definition says what a reviewer would mark as a failure, in the customer's terms; `target` is the pass rate needed before launch. Say whose draft it is in `proposed_by`.
 
 ## How the page reads

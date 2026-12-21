@@ -82,6 +82,14 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 4. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
 5. Tell the user they can come back with this `decision.json` when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
 
+### Optional: an ICE or RICE score
+Off by default. Add it when the user asks for a score, ICE or RICE, or when the decision will be ranked against other ideas; otherwise offer it once at the outcome step in one line ("Want an ICE or RICE score on the page, for ranking against other ideas?"). The score summarises the assessment; it never decides the call.
+1. Ask which: **ICE** (impact × confidence × ease) or **RICE** ((reach × impact × confidence) ÷ effort, when reach can be counted).
+2. Take impact, ease, reach and effort from what the assessment already found: impact from the problem size and the value risk, ease and effort from the cost and feasibility estimates, reach from the problem's "how big". Each number cites evidence or says whose estimate it is (`by`). If nobody has a figure, ask; never fill one in to complete the formula.
+3. Never ask for or set confidence. It comes from the strength of the evidence behind impact (Itamar Gilad's confidence meter), so a score can't look surer than its evidence.
+4. Say in chat if the score and the call point different ways (a high score on a `not-yet`), and why: the call follows the risks and evidence.
+Scores are only comparable within one method; keep the same method across decisions that will be ranked together.
+
 ### AI features: hand on to ship-ai-or-not
 If what is being decided is an AI feature (users see or act on model output: drafts, answers, summaries, classifications, agents) and the call is not `dont-build`:
 1. Ask how it can fail in a way that matters to users or the business. Draft 2-5 failure modes in `ai_bar.failure_modes`: a short name, a definition two reviewers would agree on, and the pass rate needed before launch (`target`, 0-100). Mark the ones that can't be traded off (`must_pass`), such as wrong policy, unsafe or legally risky output.

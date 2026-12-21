@@ -24,6 +24,7 @@ build-or-not runs the whole decision with you:
 - **It loops on what matters.** It names the **flip facts**: missing facts that would change the call. You add context, and it updates only what changed.
 - **It comes back to the call.** Bring the decision back when results are in: it checks each flip fact, kill criterion and metric it set, and shows what changed and whether the call still holds.
 - **It hands AI features on.** For an AI feature it drafts the quality bar to agree before the build, for [ship-ai-or-not](https://github.com/damjangataric/ship-ai-or-not) to check the built feature against.
+- **It can add a score.** If you rank ideas with ICE or RICE, it adds one, built from the assessment, with confidence set by the evidence, not by feel.
 - **It ends in a page worth sharing.** One of four calls, each with a confidence level, plus the reasons, risks, metrics, kill criteria and every source. The page is self-contained HTML that prints cleanly to PDF, in your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
 
 ## Three levels, one process

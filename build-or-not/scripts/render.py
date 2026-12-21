@@ -39,6 +39,7 @@ RISK_Q = {
     "viability": ("Viability", "Does it work for the business: sales, finance, legal, support?"),
 }
 LEVEL_NAME = {"feature": "Feature", "epic": "Epic", "product": "Product"}
+KIND_NAME = {"flip-fact": "Flip fact", "kill-criterion": "Kill criterion", "metric": "Success metric"}
 
 
 def e(s):
@@ -106,9 +107,99 @@ def section(title, body, sid=None, kicker=None):
     return f'<section{f" id={chr(34)}{sid}{chr(34)}" if sid else ""}><h2>{e(title)}</h2>{k}{body}</section>'
 
 
-def render(d, theme, verdict_colours=None):
+def strip(d):
+    """The summary strip under the verdict: the four risks at a glance, then evidence (and a revisit's checks)."""
+    order = {k: i for i, k in enumerate(D.RISKS)}
+    tiles = []
+    for r in sorted(d.get("risks", []), key=lambda x: order.get(x.get("risk"), 9)):
+        name = RISK_Q[r["risk"]][0]
+        s = D.strongest(d, r.get("evidence"))
+        tiles.append(f'<a class="sc" href="#risk-{e(r["risk"])}"><span class="sc-name">{e(name)}</span>'
+                     f'<span class="pill r-{e(r["rating"])}">{e(r["rating"].capitalize())} risk</span>'
+                     f'<span class="sc-ev">{e(D.STRENGTHS[s])}</span></a>')
+    rows = []
+    rs = D.revisit_summary(d)
+    if rs:
+        prev = d["revisit"]["previous"]
+        c = rs[2]
+        bits = [f'<span class="pill k-{k}">{c[k]} {w}</span>' for k, w in (("triggered", "came true or hit"), ("holds", "hold"), ("open", "open")) if c.get(k)]
+        rows.append(f'<a class="sc-row" href="#since"><span class="sc-tq">Since {e(fmt_date(prev.get("date")))}</span>'
+                    f'{"".join(bits) or "<span>No checks listed</span>"}<span class="sc-go">See what changed</span></a>')
+    n_ev, gaps = len(d.get("evidence") or []), len(d.get("gaps") or [])
+    by = {}
+    for ev in d.get("evidence") or []:
+        by[ev.get("strength", 0)] = by.get(ev.get("strength", 0), 0) + 1
+    mix = ", ".join(f"{by[k]} {D.STRENGTHS[k].lower()}" for k in sorted(by, reverse=True))
+    rows.append(f'<a class="sc-row" href="#evidence"><span class="sc-tq">Evidence</span>'
+                f'<span>{n_ev} item{"s" if n_ev != 1 else ""}{": " + e(mix) if mix else ""}</span>'
+                + (f'<span class="sc-gaps">{gaps} open question{"s" if gaps != 1 else ""}</span>' if gaps else "")
+                + '<span class="sc-go">See sources</span></a>')
+    return f'<nav class="scorecard" aria-label="Summary">{"".join(tiles)}{"".join(rows)}</nav>'
+
+
+def since(d, t, idx):
+    """What changed since the earlier decision: the call then and now, each check, other news."""
+    rv = d.get("revisit")
+    if not isinstance(rv, dict) or not isinstance(rv.get("previous"), dict):
+        return ""
+    prev = rv["previous"]
+    now = d["verdict"]["call"]
+    then = prev.get("call")
+    then_l = VERDICTS.get(then, (then,))[0]
+    now_l = VERDICTS[now][0]
+    conf = lambda c: f" ({e(c)} confidence)" if c else ""
+    if then == now:
+        head = f'<p class="lead"><b>The call holds:</b> {e(now_l)}{conf(d["verdict"]["confidence"])}, as on {e(fmt_date(prev.get("date")))}{conf(prev.get("confidence")) if prev.get("confidence") != d["verdict"]["confidence"] else ""}.</p>'
+    else:
+        head = f'<p class="lead"><b>The call changed:</b> {e(then_l)}{conf(prev.get("confidence"))} on {e(fmt_date(prev.get("date")))}, {e(now_l)}{conf(d["verdict"]["confidence"])} now.</p>'
+    rows = []
+    for c in rv.get("checks") or []:
+        st = c.get("status", "open")
+        kind = c.get("kind", "flip-fact")
+        word = D.CHECK_WORDS.get(kind, D.CHECK_WORDS["flip-fact"])[st]
+        found = t(c.get("result")) if c.get("result") else ""
+        rows.append(f'<tr class="ck-{e(st)}"><th scope="row"><span class="ck-kind">{e(KIND_NAME.get(kind, kind))}</span>{t(c.get("item"))}</th>'
+                    f'<td data-label="Now"><span class="pill k-{e(st)}">{e(word)}</span></td>'
+                    f'<td data-label="What we found">{found}{chips(c.get("evidence"), idx) if c.get("evidence") else ""}</td></tr>')
+    body = head
+    if rows:
+        body += ('<div class="tablewrap"><table class="checks"><thead><tr><th scope="col">What we said would matter</th>'
+                 f'<th scope="col">Now</th><th scope="col">What we found</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+    ch = rv.get("changes") or []
+    if ch:
+        body += "<h3>Other changes</h3><ul class='plain'>" + "".join(
+            f"<li>{t(c.get('text'))}{chips(c.get('evidence'), idx) if c.get('evidence') else ''}</li>" for c in ch) + "</ul>"
+    hist = rv.get("history") or []
+    if hist:
+        trail = " · ".join(f"{e(fmt_date(h.get('date')))}: {e(VERDICTS.get(h.get('call'), (h.get('call'),))[0])}" for h in hist)
+        body += f'<p class="cite">Earlier calls: {trail}</p>'
+    kicker = f"Revisit of the decision from {fmt_date(prev.get('date'))}" + (f" ({prev['file']})" if prev.get("file") else "") + "."
+    return section(f"Since {fmt_date(prev.get('date'))}", body, "since", kicker)
+
+
+def ai_bar_section(d, idx):
+    bar = d.get("ai_bar")
+    if not isinstance(bar, dict) or not bar.get("failure_modes"):
+        return ""
+    rows = []
+    for fm in bar["failure_modes"]:
+        tgt = fm.get("target")
+        tgt_s = f"{tgt:g}%" if isinstance(tgt, (int, float)) else e(tgt)
+        rows.append(f'<tr><th scope="row"><span class="rname">{e(fm.get("name"))}</span></th>'
+                    f'<td data-label="Counts as a failure">{e(fm.get("definition"))}{chips(fm.get("evidence"), idx) if fm.get("evidence") else ""}</td>'
+                    f'<td class="num" data-label="Pass rate needed">{tgt_s}{"<span class=tag>Must pass</span>" if fm.get("must_pass") else ""}</td></tr>')
+    who = f" Proposed by {e(bar['proposed_by'])}." if bar.get("proposed_by") else ""
+    body = (f'<div class="tablewrap"><table class="aibar"><thead><tr><th scope="col">Way it can fail</th><th scope="col">Counts as a failure</th>'
+            f'<th scope="col">Pass rate needed</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            '<p class="handoff">When there is a working version, check it against this bar with <b>ship-ai-or-not</b>: '
+            'it reviews the eval results and makes the ship call.</p>')
+    return section("Quality bar for the AI", body, "ai-bar",
+                   f"A first draft, to agree before the build starts.{who} The team adjusts it after looking at real outputs.")
+
+
+def render(d, theme, verdict_colours=None, for_print=False):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
-    Default: brand under a brand theme, semantic otherwise."""
+    Default: brand under a brand theme, semantic otherwise. for_print: evidence appendix opened, for --pdf."""
     idx = D.evidence_index(d)
     v = d["verdict"]
     call = v["call"]
@@ -124,7 +215,7 @@ def render(d, theme, verdict_colours=None):
         ("Level", LEVEL_NAME[level]),
         ("Status", e(d.get("status", "draft").capitalize())),
         ("Date", e(fmt_date(d["date"]))),
-    ))
+    ) + ((("Revisit of", f'<a href="#since">{e(fmt_date(d["revisit"]["previous"].get("date")))}</a>'),) if D.revisit_summary(d) else ()))
     alts = d.get("alternatives") or []
     keys = {opt_key(i) for i in range(len(alts))}
 
@@ -159,6 +250,8 @@ def render(d, theme, verdict_colours=None):
         flips = [f"<li>{e(k)}</li>" for k in (d.get("next") or {}).get("kill_criteria", [])]
     flip_title = "What would change our mind" if d.get("flip_facts") else "Kill criteria"
 
+    rs = D.revisit_summary(d)
+    was_html = (f'<span class="v-was">Was {e(VERDICTS.get(rs[0], (rs[0],))[0])}</span>' if rs and rs[0] != call else "")
     warn_html = "".join(f'<div class="warn" role="note"><b>Warning</b><p>{e(w)}</p></div>' for w in warnings)
 
     top = f"""
@@ -168,12 +261,13 @@ def render(d, theme, verdict_colours=None):
   <h1>{e(d["question"])}</h1>
 </header>
 <div class="verdict v-{call}{in_brand}">
-  <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span></div>
+  <div class="v-badge"><span class="v-label">{e(label)}</span><span class="v-sub">{e(sub)}</span>{was_html}</div>
   <div class="v-body">
     <p class="v-summary">{t(v["summary"])}</p>
     <div class="v-foot">{confidence(v["confidence"])}<dl class="people">{''.join(people)}</dl></div>
   </div>
 </div>
+{strip(d)}
 {warn_html}
 <div class="grid2">
   <div class="card"><h2 class="label">Why</h2><ol class="reasons">{''.join(reasons)}</ol></div>
@@ -181,6 +275,7 @@ def render(d, theme, verdict_colours=None):
 </div>"""
 
     parts = [top]
+    parts.append(since(d, t, idx))
 
     # ----- problem -----
     pb = d.get("problem") or {}
@@ -208,9 +303,11 @@ def render(d, theme, verdict_colours=None):
         if dif.get("text") and dif.get("risk", "value") == r["risk"]:
             who = f' ({e(dif["by"])})' if dif.get("by") else ""
             extra += f'<span class="edge"><span class="aud-h">Our edge, in our view{who}:</span> {t(dif["text"])}</span>'
-        rrows.append(f"""<tr>
+        was = ((d.get("revisit") or {}).get("previous") or {}).get("risks", {}).get(r["risk"])
+        was_s = f'<span class="was">was {e(was)}</span>' if was and was != r["rating"] else ""
+        rrows.append(f"""<tr id="risk-{e(r['risk'])}">
   <th scope="row"><span class="rname">{e(name)}</span><span class="rq">{e(q)}</span></th>
-  <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span></td>
+  <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span>{was_s}</td>
   <td class="rsum">{t(r['summary'])}{extra}</td>
   <td class="rev">{meter(s)}{chips(r.get('evidence'), idx)}</td>
 </tr>""")
@@ -252,7 +349,7 @@ def render(d, theme, verdict_colours=None):
     nx = d.get("next") or {}
     nb = []
     if nx.get("metrics"):
-        mrows = "".join(f"<tr><td>{e(m.get('metric'))}</td><td class='num'>{e(m.get('target'))}</td><td>{e(m.get('by'))}</td></tr>" for m in nx["metrics"])
+        mrows = "".join(f"<tr><td class='mname'>{e(m.get('metric'))}</td><td class='num' data-label='Target'>{e(m.get('target'))}</td><td data-label='By'>{e(m.get('by'))}</td></tr>" for m in nx["metrics"])
         nb.append(f'<div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody>{mrows}</tbody></table></div>')
     side = []
     if nx.get("kill_criteria"):
@@ -265,6 +362,8 @@ def render(d, theme, verdict_colours=None):
         nb.append(f'<div class="grid2">{"".join(side)}</div>')
     if nb:
         parts.append(section("Plan if we build" if call in ("build", "build-smaller") else "Next steps", "".join(nb), "next"))
+    if call != "dont-build":
+        parts.append(ai_bar_section(d, idx))
 
     # ----- evidence -----
     erows = []
@@ -272,20 +371,23 @@ def render(d, theme, verdict_colours=None):
         src = e(ev.get("source"))
         if ev.get("url"):
             src = f'<a href="{e(ev["url"])}">{src}</a>'
-        erows.append(f'<tr id="ev-{e(ev["id"])}"><td class="eid">{e(ev["id"])}</td><td>{e(ev.get("claim"))}</td><td class="src">{src}</td><td>{meter(ev.get("strength", 0))}</td></tr>')
+        erows.append(f'<tr id="ev-{e(ev["id"])}"><td class="eid">{e(ev["id"])}</td><td>{e(ev.get("claim"))}</td><td class="src">{src}</td><td class="str">{meter(ev.get("strength", 0))}</td></tr>')
     ebody = ""
     if erows:
         ebody += f'<div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody>{"".join(erows)}</tbody></table></div>'
     gaps = d.get("gaps") or []
     if gaps:
-        heading = e("What we don't know yet")
-        ebody += f"<h3>{heading}</h3><ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>"
+        parts.append(section("What we don't know yet", "<ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>", "gaps"))
     asm = d.get("assumptions") or []
     if asm:
         ebody += "<h3>Assumptions</h3><ul class='plain'>" + "".join(
             f"<li>{e(text_or_item(a)[0])}{' <span class=who>(' + e(a.get('by')) + ')</span>' if isinstance(a, dict) and a.get('by') else ''}</li>" for a in asm) + "</ul>"
-    parts.append(section("Evidence", ebody, "evidence",
-                         "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment)."))
+    if ebody:
+        n_ev = len(erows)
+        what = f"{n_ev} evidence item{'s' if n_ev != 1 else ''}" + (f" and {len(asm)} assumption{'s' if len(asm) != 1 else ''}" if asm else "")
+        kicker = '<p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment).</p>'
+        parts.append(f'<section id="evidence" class="appendix"><details{" open" if for_print else ""}><summary><h2>Appendix: evidence</h2>'
+                     f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section>')
 
     if d.get("method"):
         method = e(d["method"])
@@ -323,6 +425,19 @@ def render(d, theme, verdict_colours=None):
 {''.join(parts)}
 {footer}
 </main>
+<script>
+// Links to an evidence item open the folded appendix first.
+document.addEventListener("click", function (ev) {{
+  var a = ev.target.closest && ev.target.closest('a[href^="#ev-"], a[href="#evidence"]');
+  if (!a) return;
+  var det = document.querySelector("#evidence details");
+  if (det && !det.open) det.open = true;
+}});
+window.addEventListener("beforeprint", function () {{
+  var det = document.querySelector("#evidence details");
+  if (det) det.open = true;
+}});
+</script>
 </body>
 </html>
 """
@@ -408,7 +523,13 @@ def main(argv=None):
         print("  sharing note:", n)
     if a.pdf is not None:
         pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
-        err = save_pdf(out, pdf)
+        tmp = os.path.splitext(out)[0] + ".print.html"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(render(d, th, a.verdict_colours, for_print=True))
+        try:
+            err = save_pdf(tmp, pdf)
+        finally:
+            os.remove(tmp)
         print(f"Wrote {pdf}" if not err else f"  pdf note: {err}")
     return 0
 

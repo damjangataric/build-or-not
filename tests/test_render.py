@@ -385,3 +385,43 @@ class AiBarTests(unittest.TestCase):
         probs = D.check(d)
         self.assertTrue(any("target" in p for p in probs))
         self.assertTrue(any("proposed_by" in p for p in probs))
+
+
+class ScoreTests(unittest.TestCase):
+    def test_no_score_by_default(self):
+        self.assertIsNone(D.score_value(sample()))
+        self.assertNotIn('id="score"', R.render(sample(), T.default()))
+
+    def test_ice_confidence_comes_from_evidence(self):
+        d = D.load(AI)
+        self.assertEqual(D.score_value(d)[1], 6 * 7 * 7)  # impact cites data (3) -> confidence 7
+        d["evidence"][0]["strength"] = 1
+        d["evidence"][1]["strength"] = 1
+        self.assertEqual(D.score_value(d)[1], 6 * 2 * 7)
+        page = R.render(d, T.default())
+        self.assertIn('id="score"', page)
+        self.assertIn("from the evidence: opinion", page)
+
+    def test_rice(self):
+        d = sample()
+        d["score"] = {"method": "rice",
+                      "reach": {"value": 140, "basis": "trials per quarter", "evidence": ["E1"]},
+                      "impact": {"value": 2, "by": "PM"},
+                      "effort": {"value": 4, "basis": "person-months", "evidence": ["E5"]}}
+        self.assertEqual(D.check(d), [])
+        method, total, _ = D.score_value(d)
+        conf = D.RICE_CONFIDENCE[D.score_confidence_strength(d)]
+        self.assertEqual((method, total), ("rice", round(140 * 2 * conf / 100 / 4, 1)))
+        self.assertIn("RICE score", R.render(d, T.default()))
+
+    def test_score_checks(self):
+        d = sample()
+        d["score"] = {"method": "ice", "confidence": 8, "impact": {"value": 12}, "ease": {"value": 5, "by": "tech lead"}}
+        probs = D.check(d)
+        self.assertTrue(any("score.confidence" in p for p in probs))
+        self.assertTrue(any("1-10" in p for p in probs))
+        self.assertTrue(any("score.impact needs evidence" in p for p in probs))
+        d["score"] = {"method": "rice", "reach": {"value": 10, "by": "PM"}, "impact": {"value": 1.5, "by": "PM"}, "effort": {"value": 2, "by": "PM"}}
+        probs = D.check(d)
+        self.assertTrue(any("0.25, 0.5, 1, 2, 3" in p for p in probs))
+        self.assertTrue(any("score.reach.basis" in p for p in probs))

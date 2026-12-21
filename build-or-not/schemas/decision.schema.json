@@ -602,6 +602,126 @@
           }
         }
       }
+    },
+    "score": {
+      "type": "object",
+      "description": "Optional ICE or RICE score: a summary of the assessment, off unless the user wants it. Confidence is worked out from the evidence strength behind impact, so it is not a field.",
+      "required": [
+        "method",
+        "impact"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "ice",
+            "rice"
+          ]
+        },
+        "impact": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "ICE: 1-10. RICE: 0.25, 0.5, 1, 2 or 3"
+            },
+            "basis": {
+              "type": "string",
+              "description": "Unit or how it was worked out"
+            },
+            "by": {
+              "type": "string",
+              "description": "Whose estimate"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ease": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "ICE only: 1-10"
+            },
+            "basis": {
+              "type": "string",
+              "description": "Unit or how it was worked out"
+            },
+            "by": {
+              "type": "string",
+              "description": "Whose estimate"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reach": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "RICE only: people or accounts per period"
+            },
+            "basis": {
+              "type": "string",
+              "description": "Unit or how it was worked out"
+            },
+            "by": {
+              "type": "string",
+              "description": "Whose estimate"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "effort": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "RICE only: person-months or another unit"
+            },
+            "basis": {
+              "type": "string",
+              "description": "Unit or how it was worked out"
+            },
+            "by": {
+              "type": "string",
+              "description": "Whose estimate"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

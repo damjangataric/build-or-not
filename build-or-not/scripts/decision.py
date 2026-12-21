@@ -153,6 +153,7 @@ def check(d):
 
     _check_revisit(d, ids, p)
     _check_ai_bar(d, ids, p)
+    _check_score(d, ids, p)
 
     call = v.get("call")
     if call == "not-yet" and not d.get("flip_facts"):
@@ -224,6 +225,82 @@ def _check_ai_bar(d, ids, p):
         for ref in fm.get("evidence") or []:
             if ref not in ids:
                 p.append(f"{where} cites {ref!r}, which is not in the evidence list")
+
+
+# Optional score (ICE or RICE): a familiar summary of the assessment, never a replacement for it.
+# Confidence is not typed in: it comes from the strength of the evidence behind impact (Gilad's confidence meter),
+# so a score can't look surer than its evidence.
+SCORE_METHODS = ("ice", "rice")
+ICE_CONFIDENCE = {0: 1, 1: 2, 2: 4, 3: 7, 4: 9}          # out of 10
+RICE_CONFIDENCE = {0: 20, 1: 30, 2: 50, 3: 80, 4: 100}    # percent
+RICE_IMPACT = (0.25, 0.5, 1, 2, 3)                        # minimal, low, medium, high, massive
+
+
+def score_confidence_strength(d):
+    """Strength of the evidence behind the score's impact: its own citations, else the value risk's."""
+    sc = d.get("score") or {}
+    ids = (sc.get("impact") or {}).get("evidence") if isinstance(sc.get("impact"), dict) else None
+    if not ids:
+        ids = next((r.get("evidence") for r in d.get("risks", []) if r.get("risk") == "value"), None)
+    return strongest(d, ids)
+
+
+def score_value(d):
+    """(method, total, parts) or None. parts: list of (name, shown value) in formula order.
+    Totals are only comparable between decisions that use the same method (for a later side-by-side compare)."""
+    sc = d.get("score")
+    if not isinstance(sc, dict) or sc.get("method") not in SCORE_METHODS:
+        return None
+    num = lambda k: (sc.get(k) or {}).get("value") if isinstance(sc.get(k), dict) else None
+    strength = score_confidence_strength(d)
+    try:
+        if sc["method"] == "ice":
+            i, e = float(num("impact")), float(num("ease"))
+            c = ICE_CONFIDENCE[strength]
+            return "ice", round(i * c * e, 1), [("Impact", f"{i:g}"), ("Confidence", f"{c}"), ("Ease", f"{e:g}")]
+        r, i, eff = float(num("reach")), float(num("impact")), float(num("effort"))
+        c = RICE_CONFIDENCE[strength]
+        return "rice", round(r * i * c / 100 / eff, 1), [("Reach", f"{r:g}"), ("Impact", f"{i:g}"), ("Confidence", f"{c}%"), ("Effort", f"{eff:g}")]
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
+def _check_score(d, ids, p):
+    sc = d.get("score")
+    if sc is None:
+        return
+    if not isinstance(sc, dict):
+        p.append("score should be an object")
+        return
+    m = sc.get("method")
+    _enum(m, SCORE_METHODS, "score.method", p)
+    if m not in SCORE_METHODS:
+        return
+    if "confidence" in sc:
+        p.append("score.confidence is worked out from the evidence strength behind impact; leave it out")
+    need = {"ice": ("impact", "ease"), "rice": ("reach", "impact", "effort")}[m]
+    for k in need:
+        part = sc.get(k)
+        where = f"score.{k}"
+        if not isinstance(part, dict) or not isinstance(part.get("value"), (int, float)) or isinstance(part.get("value"), bool):
+            p.append(f"{where}.value is missing: give a number (and its unit or basis in 'basis')")
+            continue
+        v = part["value"]
+        if m == "ice" and not 1 <= v <= 10:
+            p.append(f"{where}.value should be 1-10")
+        if m == "rice" and k == "impact" and v not in RICE_IMPACT:
+            p.append(f"{where}.value should be one of 0.25, 0.5, 1, 2, 3 (minimal to massive)")
+        if m == "rice" and k in ("reach", "effort") and v <= 0:
+            p.append(f"{where}.value should be more than 0")
+        if not part.get("evidence") and not part.get("by"):
+            p.append(f"{where} needs evidence or 'by' (whose estimate it is): no unsourced numbers")
+        for ref in part.get("evidence") or []:
+            if ref not in ids:
+                p.append(f"{where} cites {ref!r}, which is not in the evidence list")
+    if m == "rice":
+        for k in ("reach", "effort"):
+            if isinstance(sc.get(k), dict) and not sc[k].get("basis"):
+                p.append(f"score.{k}.basis is missing: say the unit (for example 'accounts per quarter', 'person-months')")
 
 
 def revisit_summary(d):

@@ -177,6 +177,39 @@ def since(d, t, idx):
     return section(f"Since {fmt_date(prev.get('date'))}", body, "since", kicker)
 
 
+def score_section(d, idx):
+    sv = D.score_value(d)
+    if not sv:
+        return ""
+    method, total, parts = sv
+    sc = d["score"]
+    strength = D.score_confidence_strength(d)
+    cells = []
+    ops = ["×"] * (len(parts) - 1) if method == "ice" else ["×", "×", "÷"]
+    for n, (name, shown) in enumerate(parts):
+        key = name.lower()
+        if key == "confidence":
+            note = f"from the evidence: {e(D.STRENGTHS[strength].lower())}"
+            ch = ""
+        else:
+            part = sc.get(key) or {}
+            bits = [e(part["basis"])] if part.get("basis") else []
+            if part.get("by"):
+                bits.append(f"estimate by {e(part['by'])}")
+            note = ", ".join(bits)
+            ch = chips(part.get("evidence"), idx) if part.get("evidence") else ""
+        cells.append(f'<div class="sp"><span class="sp-name">{e(name)}</span><b>{e(shown)}</b><span class="sp-note">{note}</span>{ch}</div>')
+        if n < len(ops):
+            cells.append(f'<span class="sp-op" aria-hidden="true">{ops[n]}</span>')
+    cells.append(f'<span class="sp-op" aria-hidden="true">=</span><div class="sp sp-total"><span class="sp-name">{method.upper()} score</span><b>{total:g}</b></div>')
+    scale = ("Impact and ease 1-10; confidence from the strength of the evidence behind impact, from 1 (assumption) to 9 (tested). Highest possible: 900."
+             if method == "ice" else
+             "Reach and effort in the units shown, impact 0.25 (minimal) to 3 (massive), confidence from the strength of the evidence behind impact, from 20% (assumption) to 100% (tested).")
+    body = f'<div class="scoreline">{"".join(cells)}</div><p class="cite">{e(scale)} Compare it only with other {method.upper()} scores made the same way.</p>'
+    return section(f"Score ({method.upper()})", body, "score",
+                   "A familiar summary of the assessment above, for ranking against other ideas. The call rests on the four risks and the evidence, not on this number.")
+
+
 def ai_bar_section(d, idx):
     bar = d.get("ai_bar")
     if not isinstance(bar, dict) or not bar.get("failure_modes"):
@@ -327,6 +360,7 @@ def render(d, theme, verdict_colours=None, for_print=False):
             blocks.append(f'<div class="card"><h3>{name}</h3><p>{e(b.get("text"))}</p>{extra}<p class="cite">Evidence {chips(b.get("evidence"), idx)}</p></div>')
     if blocks:
         parts.append(section("Fit and cost", f'<div class="grid2">{"".join(blocks)}</div>', "fit"))
+    parts.append(score_section(d, idx))
 
     if alts:
         items = []

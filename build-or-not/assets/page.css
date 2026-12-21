@@ -221,6 +221,19 @@ footer p { margin: 0; }
 .checks td:nth-child(2) { width: 160px; }
 .checks .chips { margin-left: var(--space-2xs); }
 
+/* optional ICE / RICE score: the formula with its parts */
+.scoreline { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-xs); margin: var(--space-md) 0 var(--space-xs); }
+.sp { display: flex; flex-direction: column; gap: 2px; min-width: 110px; flex: 1 1 110px; padding: var(--space-sm); border-top: 2px solid var(--border); }
+.sp b { font-family: var(--font-heading); font-size: var(--text-verdict); font-weight: 600; line-height: 1.1; color: var(--primary); font-variant-numeric: lining-nums tabular-nums; }
+.sp-name { font-size: var(--text-sm); color: var(--muted); }
+.sp-note { font-size: var(--text-xs); color: var(--muted); }
+.sp .chips { margin-top: var(--space-2xs); }
+.sp-op { align-self: center; font-size: var(--text-lead); color: var(--muted); }
+.sp-total { border-top-color: var(--primary); }
+.brand .sp-total { border-top-color: var(--accent); }
+@media (max-width: 720px) { .sp-op { display: none; } .sp { flex-basis: 40%; } }
+@media print { .scoreline { break-inside: avoid; } }
+
 /* AI quality bar, handed on to ship-ai-or-not */
 .aibar th[scope=row] { width: 30%; font-weight: 400; }
 .aibar .num { width: 140px; font-weight: 600; }

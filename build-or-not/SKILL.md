@@ -18,7 +18,7 @@ Helps CPOs, Heads of Product, and Principal and Senior PMs decide whether someth
 ## How the pieces fit
 
 ```
-conversation ──► decision.json (saved state) ──► scripts/render.py ──► decision.html (+ print to PDF)
+conversation ──► decision.json (saved state) ──► scripts/render.py ──► <title>-decision-v1.html (+ print to PDF)
                    checked by scripts/decision.py      theme: brand pack > style given now > default
 ```
 
@@ -78,9 +78,9 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 ### 4. Outcome
 1. Set `status` to `final` only if the user says so. Otherwise leave it as `draft`.
 2. Run the **sharing check** in `references/sharing.md`: list anything sensitive the page would show, with a suggested rewrite, and ask the user what may be shared. Change only what they agree to. Run it again whenever new text reaches the page after this point.
-3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the file and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
 4. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
-5. Tell the user they can come back with this `decision.json` when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
+5. Tell the user they can come back with this version's `.json` file when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
 
 ### Optional: an ICE or RICE score
 Off by default. Add it when the user asks for a score, ICE or RICE, or when the decision will be ranked against other ideas; otherwise offer it once at the outcome step in one line ("Want an ICE or RICE score on the page, for ranking against other ideas?"). The score summarises the assessment; it never decides the call.
@@ -97,9 +97,10 @@ If what is being decided is an AI feature (users see or act on model output: dra
 3. The page shows the bar with a pointer to **ship-ai-or-not**, which checks a working version against it and makes the ship call. If ship-ai-or-not is installed, offer to hand over: it reads `decision.json` and uses the same field names. If the decision turns out to be about an AI feature that already exists, suggest ship-ai-or-not instead of this skill.
 
 ## Revisit an earlier decision
-Use this when the user brings an earlier `decision.json` (or the page and you can find its file), or asks "does the call still hold?".
+Use this when the user brings an earlier decision `.json` (or the page and you can find its file), or asks "does the call still hold?".
 1. Start the revisit in a **new file**; the earlier one stays as the record:
-   `python scripts/revisit.py decision.json -o decision-<date>.json`
+   `python scripts/revisit.py <earlier file>.json -o decision.json` (if `decision.json` is the earlier file, write to `decision-<date>.json`)
+   Version numbers carry on from the earlier decision: a revisit of v3 is saved as v4.
    It copies the decision, records the earlier call, confidence and risk ratings in `revisit.previous`, and turns the earlier flip facts, kill criteria and success metrics into `revisit.checks`, all `open`.
 2. Go through the checks with the user, a few at a time. For each, ask what they found and where (read it with a connector when you can). Set `status`: `holds` (checked, nothing changes: the flip fact didn't come true, the criterion wasn't hit, the metric is on track), `triggered` (the flip fact came true, the criterion was hit, the metric was missed) or `open` (no result yet). Write `result` in one line and cite new evidence. The checker refuses a status other than `open` without a result or evidence.
 3. Ask what else changed since (market, strategy, team, cost). Record it in `revisit.changes`, with evidence.
@@ -109,11 +110,15 @@ Use this when the user brings an earlier `decision.json` (or the page and you ca
 ## Rendering
 
 ```
-python scripts/render.py decision.json -o decision.html                       # default look
-python scripts/render.py decision.json -o decision.html --pdf                 # also decision.pdf
-python scripts/render.py decision.json -o decision.html --brand <pack folder or .zip>  # brand-system pack
-python scripts/render.py decision.json -o decision.html --style style.json     # style given now
+python scripts/render.py decision.json                                # default look
+python scripts/render.py decision.json --pdf                          # also the PDF
+python scripts/render.py decision.json --brand <pack folder or .zip>  # brand-system pack
+python scripts/render.py decision.json --style style.json             # style given now
 ```
+- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<title>-decision-v1.html`, the matching `.json` (the saved state behind that page) and the `.pdf` if asked. The number goes up only when the page or the data changed since the last render, and the page shows it.
+  - Give the user the files under these names. Don't rename them or hand over a bare `decision.html` or `decision.json`.
+  - Keep working in `decision.json`; it remembers the number. If the user brings back a versioned `.json`, take the one with the highest number and copy it to `decision.json` first.
+  - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:**
   1. **Brand pack.** Look for an installed brand-system pack: a skill folder named `<something>-brand` that has `brand.json` and either `css/brand.css` or `tokens.json`. If you find one, ask "Use the <Brand> style?"
@@ -124,7 +129,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for the verdict box, rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
-- **PDF.** Add `--pdf` to save `decision.pdf` next to the page (A4) with a headless Chrome, Chromium or Edge, and give the user both files. If no browser is found, say so: the page has a **Save as PDF** button (it opens the print dialog; the button itself doesn't print). In a preview that blocks printing, open the HTML file in a browser first.
+- **PDF.** Add `--pdf` to save the PDF next to the page (A4) with a headless Chrome, Chromium or Edge, and give the user both files. If no browser is found, say so: the page has a **Save as PDF** button (it opens the print dialog; the button itself doesn't print). In a preview that blocks printing, open the HTML file in a browser first.
 
 ## Rules
 - **Evidence on every claim.** Every reason, rating and number cites evidence ids. If something has no source, it's an assumption: list it under `assumptions`, with who made it. Things nobody knows yet go in `gaps`, not in `evidence`.
@@ -147,7 +152,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - `references/context-sources.md`: where answers live, and how to search connectors
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page sections and how to write each one
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/revisit.py` (start a revisit). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/revisit.py` (start a revisit), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
 
 ## Frameworks
 Marty Cagan's four product risks; Teresa Torres' opportunity-solution thinking; Itamar Gilad's confidence meter for evidence strength; Gary Klein's pre-mortem; Annie Duke's kill criteria; cost of delay (Don Reinertsen) for epics; Amazon's working-backwards press release for products.

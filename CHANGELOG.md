@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Summary strip under the verdict: the four risk ratings with the strength of their evidence, the evidence count and open questions, and a revisit's checks, each linked to its detail.
 - Quick start: a Jira key or link, a Confluence page, pasted docs or an earlier `decision.json` go straight to a first draft, with gap questions asked in one batch with best guesses.
 - Optional ICE or RICE score (`score`), off unless the user wants it: impact, ease, reach and effort each cite evidence or say whose estimate they are, and confidence is worked out from the evidence strength behind impact, never typed in. The page shows the formula with its parts in a "Score" section and says the call rests on the risks and evidence, not the number.
+- Versions in file names: the page, PDF and saved state download as `<title>-decision-v1.html`, `.pdf` and `.json`. The number goes up only when something changed, shows on the page, and carries on through a revisit. `render.py -o page.html` still writes an exact name.
 - Samples: a revisit of the onboarding decision, and an AI reply-drafts feature with a quality bar.
 
 ### Changed

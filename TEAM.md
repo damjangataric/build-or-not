@@ -18,7 +18,7 @@ If your team has a brand pack made with [brand-system](https://github.com/damjan
 - **Bring the evidence:** backlog links, the PRD or BRD, analytics, research notes. The more real evidence you bring, the higher the confidence of the call.
 - **Say who decides and by when.** It goes on the page.
 - **Challenge it.** The review step is where the call gets sharper. Add facts, dispute ratings, and ask what would change its mind.
-- **Share the page, not the chat.** The page stands on its own. Keep `decision.json` with it, so the decision can be updated later.
+- **Share the page, not the chat.** The page stands on its own. Keep the `.json` with the same name and version next to it, so the decision can be updated later.
 
 ## Good to know
 - A stakeholder's belief counts as opinion, whatever their title. That's deliberate.

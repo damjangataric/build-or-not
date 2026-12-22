@@ -66,8 +66,11 @@ There are three ways to work: **step by step** (one question at a time), **paste
 
 ## What you get
 
-- `decision.json`: the saved state of the decision. You can re-render it, resume later, or edit it.
-- `decision.html`: the decision page. Share the file or print it to PDF.
+- `decision.json`: the working file Claude keeps up to date. You can re-render it, resume later, or edit it.
+- `<title>-decision-v1.html`: the decision page. Share the file or print it to PDF.
+- `<title>-decision-v1.json`: the saved state behind that page. Bring it back later to revisit the call.
+
+The number in the name goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest.
 
 The page puts the call, the summary, the confidence, a strip with the four risk ratings and the evidence behind them, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, the quality bar for an AI feature, the open questions, and the evidence list with sources and assumptions in a folded appendix (open in print). A revisit opens with what changed since the earlier decision. Sample pages: [a revisit](https://damjangataric.github.io/build-or-not/revisit.html) and [an AI feature](https://damjangataric.github.io/build-or-not/ai-feature.html).
 

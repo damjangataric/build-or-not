@@ -230,6 +230,40 @@ def ai_bar_section(d, idx):
                    f"A first draft, to agree before the build starts.{who} The team adjusts it after looking at real outputs.")
 
 
+PART_OF = {"evidence": "appendix"}
+PART_LABEL = {"appendix": "Appendix"}
+
+
+def group_parts(parts):
+    """Wrap sections into named parts. Today only the evidence appendix is a part: set apart below the decision,
+    under its own heading and band. The nav line appears once a page has more than one part."""
+    out, cur, buf, seen = [], None, [], []
+
+    def flush():
+        if cur and buf:
+            out.append(f'<div class="part part-{cur}" id="part-{cur}"><p class="part-h">{e(PART_LABEL[cur])}</p>{"".join(buf)}</div>')
+            seen.append(cur)
+        elif buf:
+            out.append("".join(buf))
+
+    for chunk in parts:
+        if not chunk:
+            continue
+        m = re.match(r'\s*<section id="([\w-]+)"', chunk)
+        part = PART_OF.get(m.group(1)) if m else None
+        if part != cur:
+            flush()
+            cur, buf = part, []
+        buf.append(chunk)
+    flush()
+    if len(seen) > 1:
+        links = " ".join(f'<a href="#part-{k}">{e(PART_LABEL[k])}</a>' for k in seen)
+        nav = f'<nav class="partnav" aria-label="On this page"><span>On this page</span>{links}</nav>'
+        first = next(i for i, o in enumerate(out) if o.startswith('<div class="part '))
+        out.insert(first, nav)
+    return "".join(out)
+
+
 def render(d, theme, verdict_colours=None, for_print=False):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
     Default: brand under a brand theme, semantic otherwise. for_print: evidence appendix opened, for --pdf."""
@@ -321,32 +355,41 @@ def render(d, theme, verdict_colours=None, for_print=False):
         body += f'<p class="cite">Evidence {chips(pb.get("evidence"), idx)}</p>'
         parts.append(section("The problem", body, "problem"))
 
-    # ----- four risks -----
-    rrows = []
+    # ----- four risks: the answer first (rating and evidence strength in the block head), then the takeaway,
+    # audiences side by side, the proposer's view set apart, and every source shown once at the foot. -----
+    blocks_r = []
     order = {k: i for i, k in enumerate(D.RISKS)}
+    prev_risks = ((d.get("revisit") or {}).get("previous") or {}).get("risks", {})
+    dif = d.get("differentiator") or {}
     for r in sorted(d.get("risks", []), key=lambda x: order.get(x.get("risk"), 9)):
         name, q = RISK_Q[r["risk"]]
-        s = D.strongest(d, r.get("evidence"))
-        extra = ""
-        for a in r.get("by_audience") or []:
-            extra += (f'<span class="aud"><span class="aud-h">{e(a.get("audience"))}: '
-                      f'<span class="pill r-{e(a.get("rating"))}">{e(str(a.get("rating", "")).capitalize())}</span></span> '
-                      f'{t(a.get("summary"))}{chips(a.get("evidence"), idx) if a.get("evidence") else ""}</span>')
-        dif = d.get("differentiator") or {}
-        if dif.get("text") and dif.get("risk", "value") == r["risk"]:
-            who = f' ({e(dif["by"])})' if dif.get("by") else ""
-            extra += f'<span class="edge"><span class="aud-h">Our edge, in our view{who}:</span> {t(dif["text"])}</span>'
-        was = ((d.get("revisit") or {}).get("previous") or {}).get("risks", {}).get(r["risk"])
+        aud = r.get("by_audience") or []
+        cited = []
+        for ref in list(r.get("evidence") or []) + [x for a in aud for x in (a.get("evidence") or [])]:
+            if ref not in cited:
+                cited.append(ref)
+        s_ = D.strongest(d, cited)
+        was = prev_risks.get(r["risk"])
         was_s = f'<span class="was">was {e(was)}</span>' if was and was != r["rating"] else ""
-        rrows.append(f"""<tr id="risk-{e(r['risk'])}">
-  <th scope="row"><span class="rname">{e(name)}</span><span class="rq">{e(q)}</span></th>
-  <td><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())} risk</span>{was_s}</td>
-  <td class="rsum">{t(r['summary'])}{extra}</td>
-  <td class="rev">{meter(s)}{chips(r.get('evidence'), idx)}</td>
-</tr>""")
-    parts.append(section("The four risks", f"""<div class="tablewrap"><table class="risks">
-<thead><tr><th scope="col">Risk</th><th scope="col">Rating</th><th scope="col">Why</th><th scope="col">Evidence</th></tr></thead>
-<tbody>{''.join(rrows)}</tbody></table></div>""", "risks", "Marty Cagan's four product risks. Evidence shows the strongest source behind each rating."))
+        detail = f'<p class="rk-q">{e(q)}</p>'
+        if aud:
+            detail += '<div class="rk-auds">' + "".join(
+                f'<div class="rk-aud"><div class="rk-aud-h"><span class="aud-name">{e(a.get("audience"))}</span>'
+                f'<span class="pill r-{e(a.get("rating"))}">{e(str(a.get("rating", "")).capitalize())}</span></div>'
+                f'<p>{t(a.get("summary"))}</p></div>' for a in aud) + '</div>'
+        if dif.get("text") and dif.get("risk", "value") == r["risk"]:
+            who = e(dif["by"]) if dif.get("by") else "the proposer"
+            detail += f'<div class="rk-edge"><span class="rk-edge-h">Our edge, as {who} sees it</span><p>{t(dif["text"])}</p></div>'
+        detail += f'<div class="rk-foot"><span class="rk-src">Sources</span>{chips(cited, idx)}</div>'
+        blocks_r.append(f"""<details class="rk" id="risk-{e(r['risk'])}"{" open" if for_print else ""}>
+  <summary class="rk-row"><span class="rk-name"><span class="rk-num" aria-hidden="true">{order.get(r["risk"], 0) + 1}</span><span class="rk-name-t">{e(name)}</span></span>
+  <span class="rk-rating"><span class="pill r-{e(r['rating'])}">{e(r['rating'].capitalize())}</span>{was_s}</span>
+  <span class="rk-take">{t(r["summary"])}</span>
+  <span class="rk-ev">{meter(s_)}</span><span class="rk-chev" aria-hidden="true"></span></summary>
+  <div class="rk-panel">{detail}</div>
+</details>""")
+    parts.append(section("The four risks", "".join(blocks_r), "risks",
+                         "Marty Cagan's four product risks. Each shows the rating, the strength of the best evidence behind it, and the reason."))
 
     # ----- fit, cost, alternatives -----
     blocks = []
@@ -456,7 +499,7 @@ def render(d, theme, verdict_colours=None, for_print=False):
 </head>
 <body{body_class}>
 <main class="page">
-{''.join(parts)}
+{group_parts(parts)}
 {footer}
 </main>
 <script>

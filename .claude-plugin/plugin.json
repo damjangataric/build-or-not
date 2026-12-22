@@ -1,6 +1,6 @@
 {
   "name": "build-or-not",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Guides product leaders to a clear build-or-not decision on a feature, epic or product, with sourced evidence and a shareable decision page.",
   "author": {
     "name": "Damjan Gataric",

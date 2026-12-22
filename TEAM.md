@@ -14,6 +14,8 @@ Pick one:
 ## Make the pages look like your company
 If your team has a brand pack made with [brand-system](https://github.com/damjangataric/brand-system) (a skill named `<company>-brand`), install it too. build-or-not finds it and offers to use your colours, fonts and logo. Without one, you can give colours and a logo on the spot, or use the clean default.
 
+**More than one brand?** Install a pack for each. build-or-not shows them as choices. To set a default, write "Use the <Company> brand unless I name another" in your Claude settings under Instructions, or name a client's brand in that project's instructions. Your default comes first in the list.
+
 ## Use it well
 - **Bring the evidence:** backlog links, the PRD or BRD, analytics, research notes. The more real evidence you bring, the higher the confidence of the call.
 - **Say who decides and by when.** It goes on the page.

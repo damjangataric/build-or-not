@@ -272,14 +272,21 @@ details[open] .open-word::before { content: "Hide"; }
 
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; }
-  body { background: var(--bg); font-size: 10.5pt; }
+  /* Paper is white, whatever the screen background: tinted pages print as a grey slab. Separation comes from hairlines. */
+  :root { --bg: #FFFFFF; }
+  html, body, .page { background: #FFFFFF; }
+  body { font-size: 10.5pt; }
+  .card, .card.flip { background: #FFFFFF; border: 1px solid var(--border); }
+  section .card { border: 0; }
+  .sc, .sc-row { background: #FFFFFF; border: 1px solid var(--border); }
   .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
   .pdf-btn, .open-word { display: none; }
   details::details-content { content-visibility: visible; display: contents; }
   .appendix { break-before: page; }
   .sc, .sc-row { break-inside: avoid; }
   .scorecard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .verdict, .card, .warn, tr, .alts li, .flip li { break-inside: avoid; }
+  /* Keep small blocks whole, but let the long top cards break so page 1 is not left half empty. */
+  .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp, .card.flip { break-inside: avoid; }
   .grid2 { display: block; }
   .grid2 > .card { margin-bottom: var(--space-md); }
   section .grid2 > .card { margin-bottom: var(--space-lg); }

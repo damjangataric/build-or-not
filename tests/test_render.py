@@ -1,3 +1,4 @@
+import re
 import copy
 import json
 import os
@@ -243,7 +244,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(D.check(d), [])
         page = R.render(d, T.default())
         self.assertIn("Internal (our team)", page)
-        self.assertIn("Our edge, in our view (Product leader):", page)
+        self.assertIn("Our edge, as Product leader sees it", page)
         d["risks"][0]["by_audience"][0]["rating"] = "huge"
         self.assertTrue(D.check(d))
 
@@ -258,7 +259,7 @@ class RenderTests(unittest.TestCase):
     def test_save_as_pdf_button(self):
         page = R.render(sample(), T.default())
         self.assertIn('class="pdf-btn" onclick="window.print()"', page)
-        self.assertIn(".pdf-btn, .open-word { display: none; }", page)
+        self.assertIn(".pdf-btn, .open-word, .partnav { display: none; }", page)
 
     def test_cli_refuses_broken_file(self):
         d = sample()
@@ -433,3 +434,41 @@ class PrintTests(unittest.TestCase):
         css_print = page.split("@media print {\n")[-1]
         self.assertIn("--bg: #FFFFFF", css_print)
         self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)
+
+
+def partner_sample():
+    with open(os.path.join(REPO, "examples", "partner-booking-api", "decision.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class RiskRowTests(unittest.TestCase):
+    def test_rows_start_closed_with_numbers_in_fixed_order(self):
+        page = R.render(partner_sample(), T.default())
+        rows = re.findall(r'<details class="rk" id="risk-(\w+)"( open)?>', page)
+        self.assertEqual([r[0] for r in rows], ["value", "usability", "feasibility", "viability"])
+        self.assertTrue(all(not r[1] for r in rows))
+        self.assertEqual(re.findall(r'<span class="rk-num" aria-hidden="true">(\d)</span>', page), ["1", "2", "3", "4"])
+
+    def test_row_carries_rating_takeaway_and_evidence(self):
+        page = R.render(partner_sample(), T.default())
+        row = page.split('id="risk-value"')[1].split("</summary>")[0]
+        self.assertIn('class="pill r-high"', row)
+        self.assertIn("Ops would use it every day", row)
+        self.assertIn('class="rk-ev"', row)
+
+    def test_panel_holds_audiences_edge_and_sources_once(self):
+        page = R.render(partner_sample(), T.default())
+        panel = page.split('id="risk-value"')[1].split("</details>")[0].split("</summary>")[1]
+        self.assertIn("Ops team", panel)
+        self.assertIn("Partners", panel)
+        self.assertIn("Our edge, as Principal PM sees it", panel)
+        self.assertEqual(panel.count('href="#ev-E1"'), 1)
+
+    def test_rows_print_open(self):
+        page = R.render(partner_sample(), T.default(), for_print=True)
+        self.assertEqual(page.count('<details class="rk" id="risk-'), page.count('" open>\n  <summary class="rk-row">'))
+
+    def test_appendix_is_set_apart(self):
+        page = R.render(partner_sample(), T.default())
+        self.assertIn('<div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p>', page)
+        self.assertNotIn('class="partnav"', page)

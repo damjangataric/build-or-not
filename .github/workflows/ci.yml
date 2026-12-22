@@ -37,3 +37,4 @@ jobs:
           python build-or-not/scripts/render.py examples/self-serve-onboarding/decision.json -o "$RUNNER_TEMP/decision.html"
           python build-or-not/scripts/render.py examples/self-serve-onboarding/revisit-2027-03.json -o "$RUNNER_TEMP/revisit.html"
           python build-or-not/scripts/render.py examples/support-reply-drafts/decision.json -o "$RUNNER_TEMP/ai.html"
+          python build-or-not/scripts/render.py examples/partner-booking-api/decision.json -o "$RUNNER_TEMP/partner.html"

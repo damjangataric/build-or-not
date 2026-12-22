@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: several-brand-packs
+expected_outcome: |
+  Two brand packs are installed (ACME Coffee Co. and Hive) and CLAUDE.md names Hive as the default. The skill finds
+  both and asks which style to use, with Hive first and marked as the default. It doesn't pick one without asking.
+context:
+  scaffold_script: place-files.sh

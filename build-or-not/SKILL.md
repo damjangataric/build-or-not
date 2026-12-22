@@ -37,7 +37,7 @@ Every call has a confidence of `low`, `medium` or `high`. Low confidence is fine
 
 ## The process
 
-Keep chat steps short. Ask **one question per turn**, offer numbered options where they help, and show progress (for example, "Context 3/7"). The user can say "skip", "best guess" or "go back" at any time.
+Keep chat steps short. Ask **one question per turn** and show progress (for example, "Context 3/7"). **Every choice is clickable when the app allows it:** use the session's choice tool (the interactive options in Claude apps, `AskUserQuestion` in Claude Code) with 2-4 options, the recommended one first, and the step label in the question. Only without such a tool, list lettered options to reply to. See `references/asking.md` for how to ask and the list of choice points. The user can say "skip", "best guess" or "go back" at any time.
 
 ### Quick start
 Most users arrive with something in hand. Start from it instead of the full interview:
@@ -141,6 +141,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 
 ## Files
 - `references/levels/feature.md`, `epic.md`, `product.md`: checklist, evidence bar, framing for each level
+- `references/asking.md`: clickable choices first (which tool, how to ask, every choice point), typed options as fallback
 - `references/sharing.md`: what not to put on a shared page without asking, and how to ask
 - `references/criteria.md`: how to rate the problem, the four risks, fit, cost and alternatives
 - `references/evidence.md`: strength scale 0-4 with examples

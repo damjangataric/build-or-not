@@ -425,3 +425,11 @@ class ScoreTests(unittest.TestCase):
         probs = D.check(d)
         self.assertTrue(any("0.25, 0.5, 1, 2, 3" in p for p in probs))
         self.assertTrue(any("score.reach.basis" in p for p in probs))
+
+
+class PrintTests(unittest.TestCase):
+    def test_print_is_white_whatever_the_theme(self):
+        page = R.render(sample(), T.default())
+        css_print = page.split("@media print")[1]
+        self.assertIn("--bg: #FFFFFF", css_print)
+        self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)

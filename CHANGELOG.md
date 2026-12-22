@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 - Evidence moves to a folded appendix at the end of the page (open in print and in the PDF, and opened by any evidence chip); "What we don't know yet" is its own section.
+- Printed pages and the PDF are white, whatever the screen background: a brand's light grey or cream printed as a grey slab. Cards and the summary strip keep hairline borders in print, and the long top cards can break across pages so page 1 isn't left half empty. From the first v0.2 test.
 - On a phone, the metrics, evidence, check and quality-bar tables become labelled cards.
 
 ## [0.1.0] - 2026-12-17

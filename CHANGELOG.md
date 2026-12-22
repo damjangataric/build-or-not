@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- **Several brand packs work side by side.** build-or-not assumed one installed pack. It now shows every installed brand as a choice, with your default first, and skips the question when you name a brand ("use the ECS brand"). The default comes from your Claude instructions or the project's instructions (`references/brands.md`).
+- The style question no longer offers a brand when none is installed.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

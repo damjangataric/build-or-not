@@ -121,7 +121,7 @@ python scripts/render.py decision.json --style style.json             # style gi
   - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:**
-  1. **Brand pack.** Look for an installed brand-system pack: a skill folder named `<something>-brand` that has `brand.json` and either `css/brand.css` or `tokens.json`. If you find one, ask "Use the <Brand> style?"
+  1. **Brand pack.** Look for installed brand-system packs: skill folders named `<something>-brand` that have `brand.json` and either `css/brand.css` or `tokens.json`. There can be several. If the user named a brand, use it. Otherwise show every installed brand as a choice, the user's default first (`references/brands.md` says how to find the packs and the default).
      If none is installed, ask **once**: "Do you have a brand pack you can upload (a zip or folder)?" `--brand` takes the zip as it is. Only if they have none, offer a style given now.
   2. **Style given now.** Otherwise the user can give colours, a font or a logo (save them as `style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, and `google_fonts` for fonts to load from Google Fonts).
   With a brand pack or style, the verdict box uses the brand accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build) as the alternative: `--verdict-colours semantic`.
@@ -147,13 +147,14 @@ python scripts/render.py decision.json --style style.json             # style gi
 ## Files
 - `references/levels/feature.md`, `epic.md`, `product.md`: checklist, evidence bar, framing for each level
 - `references/asking.md`: clickable choices first (which tool, how to ask, every choice point), typed options as fallback
+- `references/brands.md`: finding the installed brand packs, the user's default, and how to offer the choice
 - `references/sharing.md`: what not to put on a shared page without asking, and how to ask
 - `references/criteria.md`: how to rate the problem, the four risks, fit, cost and alternatives
 - `references/evidence.md`: strength scale 0-4 with examples
 - `references/context-sources.md`: where answers live, and how to search connectors
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page sections and how to write each one
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/revisit.py` (start a revisit), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look; run on a skills folder, it lists the brand packs), `scripts/revisit.py` (start a revisit), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
 
 ## Frameworks
 Marty Cagan's four product risks; Teresa Torres' opportunity-solution thinking; Itamar Gilad's confidence meter for evidence strength; Gary Klein's pre-mortem; Annie Duke's kill criteria; cost of delay (Don Reinertsen) for epics; Amazon's working-backwards press release for products.

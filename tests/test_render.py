@@ -430,6 +430,6 @@ class ScoreTests(unittest.TestCase):
 class PrintTests(unittest.TestCase):
     def test_print_is_white_whatever_the_theme(self):
         page = R.render(sample(), T.default())
-        css_print = page.split("@media print")[1]
+        css_print = page.split("@media print {\n")[-1]
         self.assertIn("--bg: #FFFFFF", css_print)
         self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)

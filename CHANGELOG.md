@@ -11,9 +11,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Quick start: a Jira key or link, a Confluence page, pasted docs or an earlier `decision.json` go straight to a first draft, with gap questions asked in one batch with best guesses.
 - Optional ICE or RICE score (`score`), off unless the user wants it: impact, ease, reach and effort each cite evidence or say whose estimate they are, and confidence is worked out from the evidence strength behind impact, never typed in. The page shows the formula with its parts in a "Score" section and says the call rests on the risks and evidence, not the number.
 - Clickable choices: every choice in the process (level, how to work, review, sharing check, style, score, revisit checks) is asked with the app's choice tool when the session has one (interactive options in Claude apps, `AskUserQuestion` in Claude Code), with the step label kept and typed options as the fallback (`references/asking.md`). From the first v0.2 test.
-- Samples: a revisit of the onboarding decision, and an AI reply-drafts feature with a quality bar.
+- Samples: a revisit of the onboarding decision, an AI reply-drafts feature with a quality bar, and a partner booking API with two audiences and a stated edge.
 
 ### Changed
+- The four risks read as one row each, built for skimming: a faint number, the risk, its rating, the takeaway and the evidence meter. The whole row opens a panel with the question, the ratings per audience side by side, the stated edge and the sources, each source shown once. Rows start closed on screen and print open. From the v0.2 test.
+- The evidence appendix is set apart from the decision under its own heading and band, and starts on a new page in the PDF. From the v0.2 test.
 - Evidence moves to a folded appendix at the end of the page (open in print and in the PDF, and opened by any evidence chip); "What we don't know yet" is its own section.
 - Printed pages and the PDF are white, whatever the screen background: a brand's light grey or cream printed as a grey slab. Cards and the summary strip keep hairline borders in print, and the long top cards can break across pages so page 1 isn't left half empty. From the first v0.2 test.
 - On a phone, the metrics, evidence, check and quality-bar tables become labelled cards.

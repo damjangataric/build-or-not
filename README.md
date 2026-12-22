@@ -22,6 +22,9 @@ build-or-not runs the whole decision with you:
 - **It rates the evidence.** Every claim gets a source and a strength, from assumption to tested (after Itamar Gilad's confidence meter). A senior opinion is still an opinion.
 - **It assesses the bet properly.** Is the problem worth solving, Marty Cagan's four risks (value, usability, feasibility, viability), strategic fit, cost and opportunity cost, the alternatives including "do nothing", and a pre-mortem.
 - **It loops on what matters.** It names the **flip facts**: missing facts that would change the call. You add context, and it updates only what changed.
+- **It comes back to the call.** Bring the decision back when results are in: it checks each flip fact, kill criterion and metric it set, and shows what changed and whether the call still holds.
+- **It hands AI features on.** For an AI feature it drafts the quality bar to agree before the build, for [ship-ai-or-not](https://github.com/damjangataric/ship-ai-or-not) to check the built feature against.
+- **It can add a score.** If you rank ideas with ICE or RICE, it adds one, built from the assessment, with confidence set by the evidence, not by feel.
 - **It ends in a page worth sharing.** One of four calls, each with a confidence level, plus the reasons, risks, metrics, kill criteria and every source. The page is self-contained HTML that prints cleanly to PDF, in your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
 
 ## Three levels, one process
@@ -57,6 +60,7 @@ Just ask:
 - *"Our CEO wants an AI assistant in the app. Should we build it? Best guess is fine."*
 - *"Here's the PRD and funnel data for the onboarding wizard. Go or no-go?"*
 - *"Pressure-test this roadmap item before I take it to leadership."*
+- *"Here's last quarter's decision.json and the beta results. Does the call still hold?"*
 
 There are three ways to work: **step by step** (one question at a time), **paste everything** (it sorts it out), or **best guess** (it drafts and labels every assumption).
 
@@ -65,7 +69,7 @@ There are three ways to work: **step by step** (one question at a time), **paste
 - `decision.json`: the saved state of the decision. You can re-render it, resume later, or edit it.
 - `decision.html`: the decision page. Share the file or print it to PDF.
 
-The page puts the call, the summary, the confidence, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, and the full evidence list with sources and assumptions.
+The page puts the call, the summary, the confidence, a strip with the four risk ratings and the evidence behind them, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, the quality bar for an AI feature, the open questions, and the evidence list with sources and assumptions in a folded appendix (open in print). A revisit opens with what changed since the earlier decision. Sample pages: [a revisit](https://damjangataric.github.io/build-or-not/revisit.html) and [an AI feature](https://damjangataric.github.io/build-or-not/ai-feature.html).
 
 ## Honest limits
 

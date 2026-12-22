@@ -16,6 +16,15 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `decider`, `prepared_by`: roles are fine; use names only if the user gives them. If the user skipped who decides, leave `decider` and `decide_by` out and list them in `skipped`.
 - `audience`: `internal`, `external` or `both`. For `both`, rate value and viability per audience with `by_audience` (criteria.md section 0).
 - `differentiator`: the user's view of what sets this apart, with the risk row it belongs to.
+- `revisit` (set by `scripts/revisit.py`): each check's `result` is one line with the number or fact found ("58% imported without help"), not "done" or "looks good". `changes` are new facts, each with evidence.
+- `score` (optional): `method` ice or rice, then `impact`, `ease` (ICE) or `reach`, `impact`, `effort` (RICE), each with `value`, `basis` (unit or how it was worked out) and `evidence` or `by`. No `confidence` field: the page works it out from the evidence behind impact (or the value risk).
+- `ai_bar` (AI features only): failure mode names are short nouns ("Wrong policy"); the definition says what a reviewer would mark as a failure, in the customer's terms; `target` is the pass rate needed before launch. Say whose draft it is in `proposed_by`.
+
+## How the page reads
+- Under the verdict, a summary strip shows the four risk ratings with the strength of the evidence behind each, the evidence count and open questions, and for a revisit, how many checks hold or came true. Each links to its detail.
+- The four risks are one row each, closed at the start: a faint number (1 to 4, always in this order), the risk, its rating, the one-line `summary` and the evidence meter. The row opens a panel with the risk's question, `by_audience` side by side, the differentiator and the sources. Write `summary` as the takeaway a reader needs if they open nothing. In print and the PDF every row is open.
+- The evidence table sits in a folded appendix, set apart at the end under its own heading (open in print and in the PDF); "What we don't know yet" stays visible. Chips anywhere on the page open the appendix at that item.
+- On a phone, tables become labelled cards.
 
 ## Style
 - Plain words, active voice, the actor and the verb early. Numbers as digits, with units, dates and a source.

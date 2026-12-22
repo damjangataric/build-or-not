@@ -1,3 +1,4 @@
+import re
 import copy
 import json
 import os
@@ -243,7 +244,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(D.check(d), [])
         page = R.render(d, T.default())
         self.assertIn("Internal (our team)", page)
-        self.assertIn("Our edge, in our view (Product leader):", page)
+        self.assertIn("Our edge, as Product leader sees it", page)
         d["risks"][0]["by_audience"][0]["rating"] = "huge"
         self.assertTrue(D.check(d))
 
@@ -258,7 +259,7 @@ class RenderTests(unittest.TestCase):
     def test_save_as_pdf_button(self):
         page = R.render(sample(), T.default())
         self.assertIn('class="pdf-btn" onclick="window.print()"', page)
-        self.assertIn(".pdf-btn { display: none; }", page)
+        self.assertIn(".pdf-btn, .open-word, .partnav { display: none; }", page)
 
     def test_cli_refuses_broken_file(self):
         d = sample()
@@ -273,3 +274,201 @@ class RenderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+REVISIT = os.path.join(REPO, "examples", "self-serve-onboarding", "revisit-2027-03.json")
+AI = os.path.join(REPO, "examples", "support-reply-drafts", "decision.json")
+import revisit as RV  # noqa: E402
+
+
+class RevisitTests(unittest.TestCase):
+    def test_samples_are_valid(self):
+        self.assertEqual(D.check(D.load(REVISIT)), [])
+        self.assertEqual(D.check(D.load(AI)), [])
+
+    def test_start_turns_old_promises_into_checks(self):
+        d = RV.start(sample(), "decision.json", "2027-03-04")
+        rv = d["revisit"]
+        self.assertEqual(rv["previous"]["call"], "build-smaller")
+        self.assertEqual(rv["previous"]["date"], "2026-12-16")
+        kinds = [c["kind"] for c in rv["checks"]]
+        self.assertEqual(kinds.count("flip-fact"), 2)
+        self.assertEqual(kinds.count("kill-criterion"), 2)
+        self.assertEqual(kinds.count("metric"), 3)
+        self.assertTrue(all(c["status"] == "open" for c in rv["checks"]))
+        self.assertEqual(d["date"], "2027-03-04")
+        self.assertEqual(D.check(d), [])
+
+    def test_second_revisit_keeps_a_trail(self):
+        d2 = RV.start(D.load(REVISIT), "revisit-2027-03.json", "2027-06-01")
+        self.assertEqual(d2["revisit"]["previous"]["call"], "build")
+        self.assertEqual(d2["revisit"]["history"][0]["call"], "build-smaller")
+        self.assertIn("Earlier calls", R.render(d2, T.default()))
+
+    def test_cli_refuses_to_overwrite_the_earlier_file(self):
+        self.assertEqual(RV.main([SAMPLE, "-o", SAMPLE]), 2)
+
+    def test_closed_check_needs_result_or_evidence(self):
+        d = RV.start(sample(), "decision.json", "2027-03-04")
+        d["revisit"]["checks"][0]["status"] = "holds"
+        self.assertTrue(any("neither what was found" in p for p in D.check(d)))
+
+    def test_bad_status_and_unknown_evidence(self):
+        d = RV.start(sample(), "decision.json", "2027-03-04")
+        d["revisit"]["checks"][0].update(status="done", evidence=["E99"])
+        probs = D.check(d)
+        self.assertTrue(any("status" in p for p in probs))
+        self.assertTrue(any("E99" in p for p in probs))
+
+    def test_hit_kill_criterion_with_same_call_warns(self):
+        d = RV.start(sample(), "decision.json", "2027-03-04")
+        kc = [c for c in d["revisit"]["checks"] if c["kind"] == "kill-criterion"][0]
+        kc.update(status="triggered", result="22% imported without help")
+        self.assertTrue(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
+        d["verdict"]["call"] = "dont-build"
+        self.assertFalse(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
+
+    def test_page_shows_what_changed(self):
+        page = R.render(D.load(REVISIT), T.default())
+        self.assertIn('id="since"', page)
+        self.assertIn("The call changed", page)
+        self.assertIn("Was Build smaller", page)
+        self.assertIn("was medium", page)
+        self.assertIn("Revisit of", page)
+        self.assertIn("Not hit", page)
+
+    def test_unchanged_call_says_it_holds(self):
+        d = RV.start(sample(), "decision.json", "2027-03-04")
+        page = R.render(d, T.default())
+        self.assertIn("The call holds", page)
+        self.assertNotIn("v-was", page.split("<main")[1])
+
+
+class PresentationTests(unittest.TestCase):
+    def test_summary_strip_links_each_risk(self):
+        page = R.render(sample(), T.default())
+        self.assertIn('class="scorecard"', page)
+        for r in D.RISKS:
+            self.assertIn(f'href="#risk-{r}"', page)
+            self.assertIn(f'id="risk-{r}"', page)
+
+    def test_evidence_appendix_folded_on_screen_open_for_print(self):
+        screen = R.render(sample(), T.default())
+        printed = R.render(sample(), T.default(), for_print=True)
+        self.assertIn('class="appendix"><details><summary>', screen)
+        self.assertIn('class="appendix"><details open><summary>', printed)
+        self.assertIn('id="gaps"', screen)
+
+    def test_phone_cards_have_labels(self):
+        page = R.render(sample(), T.default())
+        self.assertIn("data-label='Target'", page)
+        self.assertIn(".metrics td[data-label]::before", page)
+
+
+class AiBarTests(unittest.TestCase):
+    def test_ai_bar_renders_with_handoff(self):
+        page = R.render(D.load(AI), T.default())
+        self.assertIn('id="ai-bar"', page)
+        self.assertIn("ship-ai-or-not", page)
+        self.assertIn("99%", page)
+        self.assertIn("Must pass", page)
+
+    def test_ai_bar_hidden_for_dont_build(self):
+        d = D.load(AI)
+        d["verdict"]["call"] = "dont-build"
+        d["next"]["instead"] = "Better search"
+        self.assertNotIn('id="ai-bar"', R.render(d, T.default()))
+
+    def test_ai_bar_checks(self):
+        d = D.load(AI)
+        d["ai_bar"]["failure_modes"][0]["target"] = 150
+        del d["ai_bar"]["proposed_by"]
+        probs = D.check(d)
+        self.assertTrue(any("target" in p for p in probs))
+        self.assertTrue(any("proposed_by" in p for p in probs))
+
+
+class ScoreTests(unittest.TestCase):
+    def test_no_score_by_default(self):
+        self.assertIsNone(D.score_value(sample()))
+        self.assertNotIn('id="score"', R.render(sample(), T.default()))
+
+    def test_ice_confidence_comes_from_evidence(self):
+        d = D.load(AI)
+        self.assertEqual(D.score_value(d)[1], 6 * 7 * 7)  # impact cites data (3) -> confidence 7
+        d["evidence"][0]["strength"] = 1
+        d["evidence"][1]["strength"] = 1
+        self.assertEqual(D.score_value(d)[1], 6 * 2 * 7)
+        page = R.render(d, T.default())
+        self.assertIn('id="score"', page)
+        self.assertIn("from the evidence: opinion", page)
+
+    def test_rice(self):
+        d = sample()
+        d["score"] = {"method": "rice",
+                      "reach": {"value": 140, "basis": "trials per quarter", "evidence": ["E1"]},
+                      "impact": {"value": 2, "by": "PM"},
+                      "effort": {"value": 4, "basis": "person-months", "evidence": ["E5"]}}
+        self.assertEqual(D.check(d), [])
+        method, total, _ = D.score_value(d)
+        conf = D.RICE_CONFIDENCE[D.score_confidence_strength(d)]
+        self.assertEqual((method, total), ("rice", round(140 * 2 * conf / 100 / 4, 1)))
+        self.assertIn("RICE score", R.render(d, T.default()))
+
+    def test_score_checks(self):
+        d = sample()
+        d["score"] = {"method": "ice", "confidence": 8, "impact": {"value": 12}, "ease": {"value": 5, "by": "tech lead"}}
+        probs = D.check(d)
+        self.assertTrue(any("score.confidence" in p for p in probs))
+        self.assertTrue(any("1-10" in p for p in probs))
+        self.assertTrue(any("score.impact needs evidence" in p for p in probs))
+        d["score"] = {"method": "rice", "reach": {"value": 10, "by": "PM"}, "impact": {"value": 1.5, "by": "PM"}, "effort": {"value": 2, "by": "PM"}}
+        probs = D.check(d)
+        self.assertTrue(any("0.25, 0.5, 1, 2, 3" in p for p in probs))
+        self.assertTrue(any("score.reach.basis" in p for p in probs))
+
+
+class PrintTests(unittest.TestCase):
+    def test_print_is_white_whatever_the_theme(self):
+        page = R.render(sample(), T.default())
+        css_print = page.split("@media print {\n")[-1]
+        self.assertIn("--bg: #FFFFFF", css_print)
+        self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)
+
+
+def partner_sample():
+    with open(os.path.join(REPO, "examples", "partner-booking-api", "decision.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class RiskRowTests(unittest.TestCase):
+    def test_rows_start_closed_with_numbers_in_fixed_order(self):
+        page = R.render(partner_sample(), T.default())
+        rows = re.findall(r'<details class="rk" id="risk-(\w+)"( open)?>', page)
+        self.assertEqual([r[0] for r in rows], ["value", "usability", "feasibility", "viability"])
+        self.assertTrue(all(not r[1] for r in rows))
+        self.assertEqual(re.findall(r'<span class="rk-num" aria-hidden="true">(\d)</span>', page), ["1", "2", "3", "4"])
+
+    def test_row_carries_rating_takeaway_and_evidence(self):
+        page = R.render(partner_sample(), T.default())
+        row = page.split('id="risk-value"')[1].split("</summary>")[0]
+        self.assertIn('class="pill r-high"', row)
+        self.assertIn("Ops would use it every day", row)
+        self.assertIn('class="rk-ev"', row)
+
+    def test_panel_holds_audiences_edge_and_sources_once(self):
+        page = R.render(partner_sample(), T.default())
+        panel = page.split('id="risk-value"')[1].split("</details>")[0].split("</summary>")[1]
+        self.assertIn("Ops team", panel)
+        self.assertIn("Partners", panel)
+        self.assertIn("Our edge, as Principal PM sees it", panel)
+        self.assertEqual(panel.count('href="#ev-E1"'), 1)
+
+    def test_rows_print_open(self):
+        page = R.render(partner_sample(), T.default(), for_print=True)
+        self.assertEqual(page.count('<details class="rk" id="risk-'), page.count('" open>\n  <summary class="rk-row">'))
+
+    def test_appendix_is_set_apart(self):
+        page = R.render(partner_sample(), T.default())
+        self.assertIn('<div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p>', page)
+        self.assertNotIn('class="partnav"', page)

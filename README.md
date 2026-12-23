@@ -4,9 +4,9 @@
 
 **A Claude skill that guides product leaders to a clear build-or-not decision on a feature, epic or product, with sourced evidence and a decision page anyone can read in 30 seconds.**
 
-[![The top of a sample decision page: verdict "Build smaller, test first", the reasons with evidence chips, and what would change our mind](docs/images/decision-sample.png)](https://damjangataric.github.io/build-or-not/)
+[![The top of a sample decision page in Vertigoat's night blue and orange: verdict "Build smaller, test first", the reasons with evidence chips, and what would change our mind](docs/images/decision-sample.png)](https://damjangataric.github.io/build-or-not/)
 
-*A sample decision for Vertigoat, a made-up company that gets parcels to places vans give up on. [Open the full sample page](https://damjangataric.github.io/build-or-not/), or [the same page in Vertigoat's own brand](https://damjangataric.github.io/build-or-not/brand-pack.html).*
+*A sample decision for Vertigoat, a made-up company that gets parcels to places vans give up on, in Vertigoat's own brand. [Open the full sample page](https://damjangataric.github.io/build-or-not/), or [the same page in the default look](https://damjangataric.github.io/build-or-not/default-look.html), which is what you get without a brand pack.*
 
 Created by [Damjan Gataric](https://github.com/damjangataric). For CPOs, Heads of Product, and Principal and Senior PMs.
 

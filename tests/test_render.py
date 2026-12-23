@@ -305,6 +305,12 @@ class RenderTests(unittest.TestCase):
         self.assertIn('<meta name="description"', page)
         self.assertIn("font-display:swap", page)
 
+    def test_document_line_keeps_short_values_whole(self):
+        page = R.render(sample(), T.default(), version=2)
+        for k in ("Level", "Status", "Date", "Version"):
+            self.assertIn(f'<div class="short"><dt>{k}</dt>', page)
+        self.assertIn("<div><dt>Decision</dt>", page)
+
     def test_options_are_lettered_and_linkable(self):
         d = sample()
         d["reasons"][0] = {"text": "Option B costs a quarter; option Z does not exist.", "evidence": []}

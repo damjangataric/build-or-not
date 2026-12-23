@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-23
+
+### Fixed
+- **You always get a PDF.** The page's Save as PDF button can't work in a preview inside the Claude app, because printing is blocked there. Every version now comes with its PDF as a separate file, and the button is hidden inside a preview. It still works when you open the page in a browser.
+
 ## [0.2.4] - 2026-12-23
 
 ### Fixed

@@ -311,6 +311,11 @@ class RenderTests(unittest.TestCase):
             self.assertIn(f'<div class="short"><dt>{k}</dt>', page)
         self.assertIn("<div><dt>Decision</dt>", page)
 
+    def test_print_keeps_footer_and_headings_with_their_text(self):
+        css = R.render(sample(), T.default()).split("@media print {\n  @page")[1]
+        self.assertIn("footer { break-before: avoid; break-inside: avoid;", css)
+        self.assertIn("h2, h3, .kicker, thead { break-after: avoid; }", css)
+
     def test_options_are_lettered_and_linkable(self):
         d = sample()
         d["reasons"][0] = {"text": "Option B costs a quarter; option Z does not exist.", "evidence": []}

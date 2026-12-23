@@ -7,7 +7,7 @@ Usage:
                                                   up when something changed since the last render
   python render.py decision.json -o out/          the same, in another folder
   python render.py decision.json -o page.html     exactly this file, with no version number
-  python render.py decision.json --brand path/to/acme-brand      use a brand-system pack
+  python render.py decision.json --brand path/to/vertigoat-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
   python render.py decision.json --pdf                           also save the PDF (needs Chrome, Chromium or Edge)
   python render.py decision.json --check                                          only check the file

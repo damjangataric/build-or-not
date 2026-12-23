@@ -399,7 +399,13 @@ details[open] .open-word::before { content: "Hide"; }
   .grid2 { display: block; }
   .grid2 > .card { margin-bottom: var(--space-md); }
   section .grid2 > .card { margin-bottom: var(--space-lg); }
-  h2, h3 { break-after: avoid; }
+  /* headings, their notes and column titles stay with what follows; a value stays with its label */
+  h2, h3, .kicker, thead { break-after: avoid; }
+  .kicker, .facts > div, .part-appendix ul { break-inside: avoid; }
+  .cite { break-before: avoid; }
+  /* the footer never starts a page alone */
+  footer { break-before: avoid; break-inside: avoid; margin-top: var(--space-md); }
+  .evidence td { padding-block: 6px; }
   section { margin-top: var(--space-lg); padding-top: var(--space-sm); }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

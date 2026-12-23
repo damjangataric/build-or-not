@@ -67,7 +67,8 @@ There are three ways to work: **step by step** (one question at a time), **paste
 ## What you get
 
 - `decision.json`: the working file Claude keeps up to date. You can re-render it, resume later, or edit it.
-- `<title>-decision-v1.html`: the decision page. Share the file or print it to PDF.
+- `<title>-decision-v1.html`: the decision page.
+- `<title>-decision-v1.pdf`: the same page as a PDF.
 - `<title>-decision-v1.json`: the saved state behind that page. Bring it back later to revisit the call.
 
 The number in the name goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest.

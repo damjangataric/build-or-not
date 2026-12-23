@@ -3,13 +3,14 @@
 Standard library only.
 
 Usage:
-  python render.py decision.json                  saves <title>-<kind>-v1.html and .json next to it; the number goes
-                                                  up when something changed since the last render
+  python render.py decision.json                  saves <title>-<kind>-v1.html, .pdf and .json next to it; the number
+                                                  goes up when something changed since the last render
   python render.py decision.json -o out/          the same, in another folder
   python render.py decision.json -o page.html     exactly this file, with no version number
   python render.py decision.json --brand path/to/vertigoat-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
-  python render.py decision.json --pdf                           also save the PDF (needs Chrome, Chromium or Edge)
+  python render.py decision.json --no-pdf                        leave out the PDF (it needs Chrome, Chromium or Edge)
+  python render.py decision.json -o page.html --pdf              also a PDF next to an exact file name
   python render.py decision.json --check                                          only check the file
 
 The page refuses to render while decision.json has problems (see decision.py), so a broken
@@ -518,6 +519,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 <style>{faces}
 {vars_css}
 {css}</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add("framed"); // a preview inside an app: printing is blocked there</script>
 </head>
 <body{body_class}>
 <main class="page">
@@ -572,15 +574,15 @@ def save_pdf(html_path, pdf_path):
     import subprocess
     browser = find_browser()
     if not browser:
-        return "no Chrome, Chromium or Edge found: open the page and use its Save as PDF button"
+        return "no Chrome, Chromium or Edge found: download the page, open it in a browser and use its Save as PDF button"
     url = "file://" + os.path.abspath(html_path).replace(os.sep, "/")
     cmd = [browser, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
            "--virtual-time-budget=4000", f"--print-to-pdf={os.path.abspath(pdf_path)}", url]
     try:
         subprocess.run(cmd, check=True, capture_output=True, timeout=90)
     except (OSError, subprocess.SubprocessError) as err:
-        return f"the browser could not print the page ({err}); open the page and use its Save as PDF button"
-    return None if os.path.isfile(pdf_path) else "the browser did not write a PDF; open the page and use its Save as PDF button"
+        return f"the browser could not print the page ({err}); download the page, open it in a browser and use its Save as PDF button"
+    return None if os.path.isfile(pdf_path) else "the browser did not write a PDF; download the page, open it in a browser and use its Save as PDF button"
 
 
 def file_stem(d):
@@ -598,7 +600,9 @@ def main(argv=None):
                     help="verdict box in the brand colours, or in the call colours (green, blue, amber, red). "
                          "Default: brand with a brand pack or style, semantic otherwise")
     ap.add_argument("--pdf", nargs="?", const="", metavar="FILE",
-                    help="also save an A4 PDF (default: next to the page) using a headless Chrome, Chromium or Edge")
+                    help="save an A4 PDF, using a headless Chrome, Chromium or Edge. Versioned files get one next to the "
+                         "page without asking; use this for another file name, or together with -o page.html")
+    ap.add_argument("--no-pdf", action="store_true", help="don't save a PDF")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
 
@@ -646,7 +650,9 @@ def main(argv=None):
         print("  theme note:", n)
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
-    if a.pdf is not None:
+    if version and a.pdf is None:
+        a.pdf = ""   # apps that preview the page block printing, so the PDF comes as a file with every version
+    if a.pdf is not None and not a.no_pdf:
         pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
         tmp = os.path.splitext(out)[0] + ".print.html"
         with open(tmp, "w", encoding="utf-8") as fh:

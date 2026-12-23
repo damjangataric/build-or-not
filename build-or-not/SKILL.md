@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.3"
+  version: "0.2.4"
   repository: https://github.com/damjangataric/build-or-not
 ---
 

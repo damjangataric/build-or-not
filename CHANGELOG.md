@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-23
+
+### Fixed
+- The PDF no longer ends with a page that holds only the footer. Evidence rows print slightly closer together, and the footer stays with the text before it.
+- In the PDF, headings, their notes and column titles stay with what follows, and a label such as "Estimate" stays with its value.
+
 ## [0.2.3] - 2026-12-23
 
 ### Changed

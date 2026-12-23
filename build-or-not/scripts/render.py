@@ -268,6 +268,11 @@ def group_parts(parts):
     return "".join(out)
 
 
+def short(key):
+    """In the document line these never take a second line; a long decision title can."""
+    return "" if key == "Decision" else ' class="short"'
+
+
 def two_rows(note):
     """The footer note as HTML, split near the middle to balance the two-row credit: at a sentence end, else at a comma."""
     ends = [m.start() for m in re.finditer(r"(?<=[.!?])\s+", note)]
@@ -293,7 +298,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     # ----- header and verdict -----
     logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
     in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
-    docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
+    docline = "".join(f"<div{short(k)}><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("Decision", e(d["title"])),
         ("Level", LEVEL_NAME[level]),
         ("Status", e(d.get("status", "draft").capitalize())),

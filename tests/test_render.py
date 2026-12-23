@@ -225,6 +225,11 @@ class ThemeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self._css_pack(tmp, "#FF6B1A", "--color-brand-ridge: #2F6096;")["shade"], "#2F6096")
 
+    def test_middle_shade_is_never_a_shade_of_the_accent(self):
+        theme = T.resolve(style={"primary": "#3B2A20", "accent": "#C96F4A"})
+        v = T.add_balance(theme, ["#3B2A20", "#B5462F"])["vars"]
+        self.assertNotEqual(v["shade"], "#B5462F")
+
     def test_labels_stay_readable_for_any_brand(self):
         for primary, accent in (("#111111", "#FCAB01"), ("#1B7F79", "#E4572E"), ("#F2C230", "#1D3D8F"), ("#C2185B", "#C2185B"), ("#666666", "#666666")):
             v = T.resolve(style={"primary": primary, "accent": accent})["vars"]

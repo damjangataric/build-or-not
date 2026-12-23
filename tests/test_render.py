@@ -1,3 +1,5 @@
+import contextlib
+import io
 import re
 import copy
 import json
@@ -5,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "build-or-not", "scripts"))
@@ -360,6 +363,25 @@ class RenderTests(unittest.TestCase):
         page = R.render(sample(), T.default())
         self.assertIn('class="pdf-btn" onclick="window.print()"', page)
         self.assertIn(".pdf-btn, .open-word, .partnav { display: none; }", page)
+
+        self.assertIn('classList.add("framed")', page)
+        self.assertIn(".framed .pdf-btn { display: none; }", page)
+
+    def test_every_version_comes_with_a_pdf(self):
+        saved = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "decision.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(sample(), fh)
+            with unittest.mock.patch.object(R, "save_pdf", lambda page, pdf: saved.append(os.path.basename(pdf))), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                R.main([path])
+                self.assertEqual([f.endswith("-decision-v1.pdf") for f in saved], [True])
+                R.main([path, "--no-pdf"])
+                R.main([path, "-o", os.path.join(tmp, "d.html")])
+                self.assertEqual(len(saved), 1)
+                R.main([path, "-o", os.path.join(tmp, "d.html"), "--pdf"])
+                self.assertEqual(saved[1:], ["d.pdf"])
 
     def test_cli_refuses_broken_file(self):
         d = sample()

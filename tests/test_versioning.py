@@ -28,7 +28,7 @@ class VersionedFiles(unittest.TestCase):
     def render(self, *args, path=None):
         out = StringIO()
         with redirect_stdout(out):
-            self.assertEqual(R.main([path or self.path, *args]), 0)
+            self.assertEqual(R.main([path or self.path, "--no-pdf", *args]), 0)
         return out.getvalue()
 
     def edit(self, path=None, **fields):

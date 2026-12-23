@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.4"
+  version: "0.2.5"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -18,7 +18,7 @@ Helps CPOs, Heads of Product, and Principal and Senior PMs decide whether someth
 ## How the pieces fit
 
 ```
-conversation ──► decision.json (saved state) ──► scripts/render.py ──► <title>-decision-v1.html (+ print to PDF)
+conversation ──► decision.json (saved state) ──► scripts/render.py ──► <title>-decision-v1.html and .pdf
                    checked by scripts/decision.py      theme: brand pack > style given now > default
 ```
 
@@ -110,12 +110,11 @@ Use this when the user brings an earlier decision `.json` (or the page and you c
 ## Rendering
 
 ```
-python scripts/render.py decision.json                                # default look
-python scripts/render.py decision.json --pdf                          # also the PDF
+python scripts/render.py decision.json                                # default look: page, PDF and saved state
 python scripts/render.py decision.json --brand <pack folder or .zip>  # brand-system pack
 python scripts/render.py decision.json --style style.json             # style given now
 ```
-- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<title>-decision-v1.html`, the matching `.json` (the saved state behind that page) and the `.pdf` if asked. The number goes up only when the page or the data changed since the last render, and the page shows it.
+- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<title>-decision-v1.html`, the matching `.pdf`, and the matching `.json` (the saved state behind that page). The number goes up only when the page or the data changed since the last render, and the page shows it.
   - Give the user the files under these names. Don't rename them or hand over a bare `decision.html` or `decision.json`.
   - Keep working in `decision.json`; it remembers the number. If the user brings back a versioned `.json`, take the one with the highest number and copy it to `decision.json` first.
   - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
@@ -129,7 +128,7 @@ python scripts/render.py decision.json --style style.json             # style gi
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
-- **PDF.** Add `--pdf` to save the PDF next to the page (A4) with a headless Chrome, Chromium or Edge, and give the user both files. If no browser is found, say so: the page has a **Save as PDF** button (it opens the print dialog; the button itself doesn't print). In a preview that blocks printing, open the HTML file in a browser first.
+- **PDF.** Every version comes with its PDF (A4), made with a headless Chrome, Chromium or Edge. Always give the user the PDF together with the page, without being asked: previews and artifacts in the Claude app block printing and downloads, so the page can't make a PDF there and hides its **Save as PDF** button. If you show the page as an artifact, still attach the PDF file. If the script prints a `pdf note` (no browser found), tell the user: download the page, open it in a browser and use the button there. `--no-pdf` leaves the PDF out.
 
 ## Rules
 - **Evidence on every claim.** Every reason, rating and number cites evidence ids. If something has no source, it's an assumption: list it under `assumptions`, with who made it. Things nobody knows yet go in `gaps`, not in `evidence`.

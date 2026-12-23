@@ -59,6 +59,8 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .pdf-btn { margin-left: auto; font: 600 var(--text-sm)/1 var(--font-body); color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: var(--space-xs) var(--space-md); cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
 .pdf-btn:hover { background: var(--surface); border-color: var(--primary); }
 .pdf-btn:active { opacity: .8; }
+/* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
+.framed .pdf-btn { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
 /* always one row: a long value takes a second line inside its own column, so no item drops below with a stray divider */
@@ -411,6 +413,7 @@ details[open] .open-word::before { content: "Hide"; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+<script>if (window.self !== window.top) document.documentElement.classList.add("framed"); // a preview inside an app: printing is blocked there</script>
 </head>
 <body>
 <main class="page">

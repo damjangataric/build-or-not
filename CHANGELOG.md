@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-23
+
+### Changed
+- The samples now follow one made-up company, Vertigoat, which gets parcels to places vans give up on: rerouting your own parcel (with its revisit three months later), arrival times from an AI assistant, and a delivery API for resorts. The brand-pack page uses Vertigoat's brand, made with brand-system 0.3.4.
+- In the revisit sample, a flip fact came true and changed the call, so the page shows what that looks like.
+
+### Fixed
+- Pages in a brand's colours looked almost all white and grey, with only the accent showing. They now follow the 60-30-10 rule for every brand: a light page, then the primary colour and a pale shade of it (page surround, verdict box, "What would change our mind", evidence line, appendix), then the accent (the call, rules, marks). The call is written in the accent on the primary colour, or in light or dark text where a brand's accent would be hard to read on it. Small text on the tinted panels is darker, so it stays easy to read. The PDF stays white.
+- Risk, evidence and check labels on branded pages were always green, brown and red, whatever the brand. They now use shades of the primary colour plus the accent: the accent marks what needs attention, and darker evidence tags are stronger. The words are the same. `--verdict-colours semantic` keeps the fixed colours.
+- The recommended option stands out without relying on colour: a thick border, a filled card and a solid "Recommended" label.
+- Open risk rows no longer touch the lines around them, and their corners stay small.
+- The appendix starts with one thin line instead of a double one, and the footer note takes two even rows.
+- When a brand has a bright accent for dark areas and a darker one for text, fills use the bright one and links the darker one.
+
 ## [0.2.1] - 2026-12-22
 
 ### Fixed

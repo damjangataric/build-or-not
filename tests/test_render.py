@@ -12,7 +12,7 @@ import decision as D  # noqa: E402
 import render as R  # noqa: E402
 import theme as T  # noqa: E402
 
-SAMPLE = os.path.join(REPO, "examples", "self-serve-onboarding", "decision.json")
+SAMPLE = os.path.join(REPO, "examples", "track-reroute", "decision.json")
 
 
 def sample():
@@ -182,6 +182,68 @@ class ThemeTests(unittest.TestCase):
             self.assertGreaterEqual(T.contrast(v["accent-ink"], v["bg"]), 4.5)
             self.assertGreaterEqual(T.contrast(v["on-accent"], v["accent"]), 4.5)
 
+    def _css_pack(self, tmp, dark_accent, extra=""):
+        os.makedirs(os.path.join(tmp, "css"))
+        with open(os.path.join(tmp, "brand.json"), "w") as fh:
+            json.dump({"brand": {"name": "Peak"}}, fh)
+        with open(os.path.join(tmp, "css", "brand.css"), "w") as fh:
+            fh.write(":root { " + extra + "--color-brand-night: #14213D; --color-brand-snow: #F7FAFC; --color-brand-glacier: #CFE3EF; "
+                     "--color-primary: #14213D; --color-accent: #B84300; --color-surface: #FDFEFF; --color-background: #F7FAFC; "
+                     "--color-text: #14213D; --color-text-muted: #435C7A; }\n"
+                     '[data-theme="dark"] { --color-accent: %s; }' % dark_accent)
+        return T.resolve(brand=tmp)["vars"]
+
+    def test_panels_use_the_brands_own_pale_shade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._css_pack(tmp, "#FF6B1A")["tint"], "#CFE3EF")
+
+    def test_bright_accent_fills_and_darker_accent_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = self._css_pack(tmp, "#FF6B1A")
+        self.assertEqual((v["accent"], v["accent-ink"]), ("#FF6B1A", "#B84300"))
+        self.assertGreaterEqual(T.contrast(v["on-accent"], v["accent"]), 4.5)
+
+    def test_unrelated_dark_accent_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._css_pack(tmp, "#22CC88")["accent"], "#B84300")
+
+    def test_call_is_in_the_accent_on_the_primary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = self._css_pack(tmp, "#FF6B1A")
+        self.assertEqual((v["badge-ink"], v["on-primary"]), ("#FF6B1A", "#FDFEFF"))
+
+    def test_call_stays_readable_for_any_brand(self):
+        for primary, accent in (("#5B2A86", "#C2185B"), ("#1B7F79", "#FCAB01"), ("#111111", "#2563EB"), ("#C2185B", "#C2185B")):
+            v = T.resolve(style={"primary": primary, "accent": accent})["vars"]
+            for ink in ("badge-ink", "on-primary"):
+                self.assertGreaterEqual(T.contrast(v[ink], v["primary"]), 4.5, (primary, accent, ink))
+
+    def test_labels_use_the_brands_own_middle_shade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = self._css_pack(tmp, "#FF6B1A")
+            self.assertTrue(T.contrast(v["tint"], v["bg"]) < T.contrast(v["shade"], v["bg"]) < T.contrast(v["primary"], v["bg"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._css_pack(tmp, "#FF6B1A", "--color-brand-ridge: #2F6096;")["shade"], "#2F6096")
+
+    def test_middle_shade_is_never_a_shade_of_the_accent(self):
+        theme = T.resolve(style={"primary": "#3B2A20", "accent": "#C96F4A"})
+        v = T.add_balance(theme, ["#3B2A20", "#B5462F"])["vars"]
+        self.assertNotEqual(v["shade"], "#B5462F")
+
+    def test_labels_stay_readable_for_any_brand(self):
+        for primary, accent in (("#111111", "#FCAB01"), ("#1B7F79", "#E4572E"), ("#F2C230", "#1D3D8F"), ("#C2185B", "#C2185B"), ("#666666", "#666666")):
+            v = T.resolve(style={"primary": primary, "accent": accent})["vars"]
+            for ink, fill in (("on-shade", "shade"), ("on-accent", "accent"), ("text", "tint")):
+                self.assertGreaterEqual(T.contrast(v[ink], v[fill]), 4.5, (primary, ink))
+
+    def test_text_stays_readable_on_the_tint(self):
+        for primary in ("#111111", "#F2C230", "#1B7F79", "#D9D9D9", "#C2185B"):
+            v = T.resolve(style={"primary": primary, "accent": "#FCAB01"})["vars"]
+            self.assertGreaterEqual(T.contrast(v["text"], v["tint"]), 7, primary)
+            self.assertGreaterEqual(T.contrast(v["muted"], v["tint"]), 4.5, primary)
+            self.assertGreaterEqual(T.contrast(v["muted-on-tint"], v["tint"]), 7, primary)
+            self.assertGreaterEqual(T.contrast(v["line-on-tint"], v["tint"]), 1.5, primary)
+
     def test_zipped_pack(self):
         import zipfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,10 +285,16 @@ class RenderTests(unittest.TestCase):
         hrefs = [h for h in __import__("re").findall(r'<link [^>]*href="([^"]+)"', page)]
         self.assertTrue(hrefs)
         self.assertTrue(all(h.startswith("https://fonts.g") for h in hrefs))
-        self.assertIn('<body class="brand">', page)
+        self.assertIn('<body class="brand own-marks">', page)
+        self.assertIn('<body class="brand">', R.render(sample(), th, "semantic"))
         self.assertIn("verdict v-build-smaller in-brand", page)
         self.assertNotIn("v-build-smaller in-brand", R.render(sample(), th, "semantic"))
         self.assertNotIn("v-build-smaller in-brand", R.render(sample(), T.default()))
+
+    def test_footer_note_takes_two_rows(self):
+        self.assertEqual(R.two_rows("One here. Two <b> here."), "One here. <br>Two &lt;b&gt; here.")
+        self.assertEqual(R.two_rows("Only one sentence, short"), "Only one sentence, short")
+        self.assertIn("(Torres), <br>evidence strength", R.render({**sample(), "method": ""}, T.default()))
 
     def test_header_is_a_document_line(self):
         d = sample()
@@ -297,8 +365,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-REVISIT = os.path.join(REPO, "examples", "self-serve-onboarding", "revisit-2027-03.json")
-AI = os.path.join(REPO, "examples", "support-reply-drafts", "decision.json")
+REVISIT = os.path.join(REPO, "examples", "track-reroute", "revisit-2027-03.json")
+AI = os.path.join(REPO, "examples", "ask-billy-arrival-times", "decision.json")
 import revisit as RV  # noqa: E402
 
 
@@ -344,7 +412,7 @@ class RevisitTests(unittest.TestCase):
     def test_hit_kill_criterion_with_same_call_warns(self):
         d = RV.start(sample(), "decision.json", "2027-03-04")
         kc = [c for c in d["revisit"]["checks"] if c["kind"] == "kill-criterion"][0]
-        kc.update(status="triggered", result="22% imported without help")
+        kc.update(status="triggered", result="7% used it")
         self.assertTrue(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
         d["verdict"]["call"] = "dont-build"
         self.assertFalse(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
@@ -427,7 +495,7 @@ class ScoreTests(unittest.TestCase):
     def test_rice(self):
         d = sample()
         d["score"] = {"method": "rice",
-                      "reach": {"value": 140, "basis": "trials per quarter", "evidence": ["E1"]},
+                      "reach": {"value": 140, "basis": "deliveries per quarter", "evidence": ["E1"]},
                       "impact": {"value": 2, "by": "PM"},
                       "effort": {"value": 4, "basis": "person-months", "evidence": ["E5"]}}
         self.assertEqual(D.check(d), [])
@@ -457,39 +525,39 @@ class PrintTests(unittest.TestCase):
         self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)
 
 
-def partner_sample():
-    with open(os.path.join(REPO, "examples", "partner-booking-api", "decision.json"), encoding="utf-8") as fh:
+def resort_sample():
+    with open(os.path.join(REPO, "examples", "resort-delivery-api", "decision.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 class RiskRowTests(unittest.TestCase):
     def test_rows_start_closed_with_numbers_in_fixed_order(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         rows = re.findall(r'<details class="rk" id="risk-(\w+)"( open)?>', page)
         self.assertEqual([r[0] for r in rows], ["value", "usability", "feasibility", "viability"])
         self.assertTrue(all(not r[1] for r in rows))
         self.assertEqual(re.findall(r'<span class="rk-num" aria-hidden="true">(\d)</span>', page), ["1", "2", "3", "4"])
 
     def test_row_carries_rating_takeaway_and_evidence(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         row = page.split('id="risk-value"')[1].split("</summary>")[0]
         self.assertIn('class="pill r-high"', row)
-        self.assertIn("Ops would use it every day", row)
+        self.assertIn("Support would use it every day", row)
         self.assertIn('class="rk-ev"', row)
 
     def test_panel_holds_audiences_edge_and_sources_once(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         panel = page.split('id="risk-value"')[1].split("</details>")[0].split("</summary>")[1]
-        self.assertIn("Ops team", panel)
-        self.assertIn("Partners", panel)
+        self.assertIn("Support team", panel)
+        self.assertIn("Resorts", panel)
         self.assertIn("Our edge, as Principal PM sees it", panel)
         self.assertEqual(panel.count('href="#ev-E1"'), 1)
 
     def test_rows_print_open(self):
-        page = R.render(partner_sample(), T.default(), for_print=True)
+        page = R.render(resort_sample(), T.default(), for_print=True)
         self.assertEqual(page.count('<details class="rk" id="risk-'), page.count('" open>\n  <summary class="rk-row">'))
 
     def test_appendix_is_set_apart(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         self.assertIn('<div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p>', page)
         self.assertNotIn('class="partnav"', page)

@@ -28,7 +28,7 @@ class SkillFileTests(unittest.TestCase):
 
     def test_bundled_example_matches_repo_example(self):
         a = json.load(open(os.path.join(SKILL, "assets", "example-decision.json"), encoding="utf-8"))
-        b = json.load(open(os.path.join(REPO, "examples", "self-serve-onboarding", "decision.json"), encoding="utf-8"))
+        b = json.load(open(os.path.join(REPO, "examples", "track-reroute", "decision.json"), encoding="utf-8"))
         self.assertEqual(a, b)
 
     def test_example_matches_schema(self):

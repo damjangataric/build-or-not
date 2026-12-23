@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.1"
+  version: "0.2.2"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -124,10 +124,10 @@ python scripts/render.py decision.json --style style.json             # style gi
   1. **Brand pack.** Look for installed brand-system packs: skill folders named `<something>-brand` that have `brand.json` and either `css/brand.css` or `tokens.json`. There can be several. If the user named a brand, use it. Otherwise show every installed brand as a choice, the user's default first (`references/brands.md` says how to find the packs and the default).
      If none is installed, ask **once**: "Do you have a brand pack you can upload (a zip or folder)?" `--brand` takes the zip as it is. Only if they have none, offer a style given now.
   2. **Style given now.** Otherwise the user can give colours, a font or a logo (save them as `style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, and `google_fonts` for fonts to load from Google Fonts).
-  With a brand pack or style, the verdict box uses the brand accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build) as the alternative: `--verdict-colours semantic`.
+  With a brand pack or style, the verdict badge shows the call in the brand accent on the primary colour (in light or dark text where the accent would be hard to read), a pale shade of the primary fills the panels, and risk, evidence and check labels use shades of the primary plus the accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build, with green, amber and red labels) as the alternative: `--verdict-colours semantic`.
   3. **Default.** Otherwise use the default.
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
-- Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for the verdict box, rules and marks; only links switch to a darker colour.
+- Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
 - **PDF.** Add `--pdf` to save the PDF next to the page (A4) with a headless Chrome, Chromium or Edge, and give the user both files. If no browser is found, say so: the page has a **Save as PDF** button (it opens the print dialog; the button itself doesn't print). In a preview that blocks printing, open the HTML file in a browser first.
 

@@ -7,7 +7,7 @@ Usage:
                                                   up when something changed since the last render
   python render.py decision.json -o out/          the same, in another folder
   python render.py decision.json -o page.html     exactly this file, with no version number
-  python render.py decision.json --brand path/to/acme-brand      use a brand-system pack
+  python render.py decision.json --brand path/to/vertigoat-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
   python render.py decision.json --pdf                           also save the PDF (needs Chrome, Chromium or Edge)
   python render.py decision.json --check                                          only check the file
@@ -268,8 +268,20 @@ def group_parts(parts):
     return "".join(out)
 
 
+def two_rows(note):
+    """The footer note as HTML, split near the middle to balance the two-row credit: at a sentence end, else at a comma."""
+    ends = [m.start() for m in re.finditer(r"(?<=[.!?])\s+", note)]
+    if not ends and len(note) > 60:
+        ends = [m.start() for m in re.finditer(r"(?<=,)\s+", note)]
+    if not ends:
+        return e(note)
+    i = min(ends, key=lambda x: abs(x - len(note) / 2))
+    return f"{e(note[:i])} <br>{e(note[i:].strip())}"
+
+
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
-    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
+    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary,
+    with risk, evidence and check labels in shades of the primary and the accent).
     Default: brand under a brand theme, semantic otherwise. for_print: evidence appendix opened, for --pdf."""
     idx = D.evidence_index(d)
     v = d["verdict"]
@@ -472,17 +484,17 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
                      f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section>')
 
     if d.get("method"):
-        method = e(d["method"])
+        method = two_rows(d["method"])
     else:
-        method = (e("Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter),")
-                  + "<br>" + e("pre-mortem (Klein)."))
+        method = two_rows("Four product risks (Cagan), opportunity before solution (Torres), "
+                          "evidence strength (Gilad's confidence meter), pre-mortem (Klein).")
     footer = f'<footer><p>{method}</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
     faces = T.font_faces(theme)
-    body_class = ' class="brand"' if theme.get("brand") else ""
+    body_class = f' class="brand{" own-marks" if in_brand else ""}"' if theme.get("brand") else ""
     links = theme.get("font_links") or []
     font_links = ""
     if links:
@@ -578,7 +590,7 @@ def main(argv=None):
     ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
-                    help="verdict box in the brand accent, or in the call colours (green, blue, amber, red). "
+                    help="verdict box in the brand colours, or in the call colours (green, blue, amber, red). "
                          "Default: brand with a brand pack or style, semantic otherwise")
     ap.add_argument("--pdf", nargs="?", const="", metavar="FILE",
                     help="also save an A4 PDF (default: next to the page) using a headless Chrome, Chromium or Edge")

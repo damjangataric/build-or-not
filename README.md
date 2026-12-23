@@ -6,7 +6,7 @@
 
 [![The top of a sample decision page: verdict "Build smaller, test first", the reasons with evidence chips, and what would change our mind](docs/images/decision-sample.png)](https://damjangataric.github.io/build-or-not/)
 
-*A made-up epic decision. [Open the full sample page](https://damjangataric.github.io/build-or-not/), or [the same page in a brand pack's style](https://damjangataric.github.io/build-or-not/brand-pack.html).*
+*A sample decision for Vertigoat, a made-up company that gets parcels to places vans give up on. [Open the full sample page](https://damjangataric.github.io/build-or-not/), or [the same page in Vertigoat's own brand](https://damjangataric.github.io/build-or-not/brand-pack.html).*
 
 Created by [Damjan Gataric](https://github.com/damjangataric). For CPOs, Heads of Product, and Principal and Senior PMs.
 
@@ -72,7 +72,7 @@ There are three ways to work: **step by step** (one question at a time), **paste
 
 The number in the name goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest.
 
-The page puts the call, the summary, the confidence, a strip with the four risk ratings and the evidence behind them, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, the quality bar for an AI feature, the open questions, and the evidence list with sources and assumptions in a folded appendix (open in print). A revisit opens with what changed since the earlier decision. Sample pages: [a revisit](https://damjangataric.github.io/build-or-not/revisit.html) and [an AI feature](https://damjangataric.github.io/build-or-not/ai-feature.html).
+The page puts the call, the summary, the confidence, a strip with the four risk ratings and the evidence behind them, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, the quality bar for an AI feature, the open questions, and the evidence list with sources and assumptions in a folded appendix (open in print). A revisit opens with what changed since the earlier decision. Sample pages, all from Vertigoat: [a revisit](https://damjangataric.github.io/build-or-not/revisit.html) and [an AI feature](https://damjangataric.github.io/build-or-not/ai-feature.html).
 
 ## Honest limits
 

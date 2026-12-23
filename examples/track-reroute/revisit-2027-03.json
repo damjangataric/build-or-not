@@ -1,0 +1,320 @@
+{
+  "schema_version": "1",
+  "title": "Reroute your own parcel in Track (sample revisit)",
+  "question": "Should we build the rest of rerouting in Track now?",
+  "level": "epic",
+  "status": "draft",
+  "date": "2027-03-04",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Senior PM, Track",
+  "verdict": {
+    "call": "build",
+    "confidence": "medium",
+    "summary": "The beta worked: 24% of people changed their drop-off and failed first tries fell from 23% to 14%. Almost half of them wanted a different address, so build that next, within the same valley (option A), then time slots."
+  },
+  "reasons": [
+    {
+      "text": "24% of people offered the choice used it, against a kill line of 10%.",
+      "evidence": [
+        "E8"
+      ]
+    },
+    {
+      "text": "Failed first tries fell from 23% to 14% in the beta valleys.",
+      "evidence": [
+        "E9"
+      ]
+    },
+    {
+      "text": "46% of the people who changed a drop-off wanted a different address, which we had said would change the call.",
+      "evidence": [
+        "E11"
+      ]
+    },
+    {
+      "text": "3.7% of changed parcels ended up in the wrong place, under the 5% limit but close enough to watch.",
+      "evidence": [
+        "E10"
+      ]
+    }
+  ],
+  "flip_facts": [],
+  "problem": {
+    "statement": "People know in the morning that they won't be home, but Track only lets them watch the parcel arrive at a locked door.",
+    "who": "People in mountain villages who track a parcel in the app",
+    "size": "About 38,000 mountain deliveries a month; 23% fail on the first try",
+    "today": "Call the courier, leave a note on the door, or wait for the second trip",
+    "evidence": [
+      "E1",
+      "E2",
+      "E3"
+    ]
+  },
+  "risks": [
+    {
+      "risk": "value",
+      "rating": "low",
+      "summary": "People do choose in the app: 24% used it, and failed first tries fell by 9 points.",
+      "evidence": [
+        "E8",
+        "E9"
+      ]
+    },
+    {
+      "risk": "usability",
+      "rating": "low",
+      "summary": "The cut-off time was clear to most people. The missing address option is what they asked for.",
+      "evidence": [
+        "E8",
+        "E11"
+      ]
+    },
+    {
+      "risk": "feasibility",
+      "rating": "medium",
+      "summary": "A new address makes Route replan while the courier is on the road. Keeping it in the same valley limits that, but it hasn't been built yet.",
+      "evidence": [
+        "E5",
+        "E12"
+      ]
+    },
+    {
+      "risk": "viability",
+      "rating": "low",
+      "summary": "Fits the 2027 Track goal and saves couriers second trips. No legal concerns have come up so far.",
+      "evidence": [
+        "E3",
+        "E7"
+      ]
+    }
+  ],
+  "fit": {
+    "text": "Directly supports the 2027 goal of growing Track revenue 40% with the same 12 people.",
+    "evidence": [
+      "E7"
+    ]
+  },
+  "cost": {
+    "text": "The first step is done. A new address in the same valley takes about 5 of the 8 weeks that are left; time slots take the other 3.",
+    "estimate": "8 weeks left of ~12; same-valley address ~5 weeks (engineering estimate)",
+    "ongoing": "Low: pickup points are already kept up to date in Route",
+    "opportunity_cost": "Delays the new notification settings by one quarter",
+    "evidence": [
+      "E5",
+      "E12"
+    ]
+  },
+  "alternatives": [
+    {
+      "option": "A new address in the same valley next, then time slots",
+      "why": "Gives people what 46% of them asked for, and keeps Route's replanning small enough to test.",
+      "chosen": true
+    },
+    {
+      "option": "Everything left in one release",
+      "why": "Faster on paper, but nothing tells us which part works until the end."
+    },
+    {
+      "option": "Stop at neighbour or pickup point",
+      "why": "Keeps the gain so far, but leaves out what almost half the users asked for."
+    },
+    {
+      "option": "Do nothing more, and roll out what we have",
+      "why": "Brings the 14% result to every valley, and leaves the rest of the failed deliveries as they are."
+    }
+  ],
+  "premortem": [
+    "Address changes came in while couriers were driving, and replanning made their day longer.",
+    "People used the new address for parcels that needed a signature.",
+    "Failed deliveries stayed at 14%, because the rest have other causes, such as closed roads."
+  ],
+  "next": {
+    "metrics": [
+      {
+        "metric": "Failed first tries in the beta valleys",
+        "target": "Under 10% (today 14%)",
+        "by": "End of May"
+      },
+      {
+        "metric": "Address changes Route accepts without a dispatcher",
+        "target": "At least 90%",
+        "by": "End of April"
+      }
+    ],
+    "kill_criteria": [
+      "Replanning adds more than 10 minutes to the median courier day after 4 weeks"
+    ],
+    "first_step": "Replay 200 February routes with address changes added, to see how much time replanning adds, in the week of 15 March."
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "23% of mountain deliveries fail on the first try because nobody can take the parcel",
+      "source": "Route analytics, Q3-Q4 2026",
+      "strength": 3
+    },
+    {
+      "id": "E2",
+      "claim": "61% of people whose delivery failed had opened Track that morning",
+      "source": "Track analytics, Nov 2026",
+      "strength": 3
+    },
+    {
+      "id": "E3",
+      "claim": "Couriers take ~1,900 calls a month from people who want a different drop-off",
+      "source": "Courier phone logs, Oct-Nov 2026",
+      "strength": 3
+    },
+    {
+      "id": "E4",
+      "claim": "In 8 interviews, 5 people wanted to change the drop-off themselves; 2 would still call the courier",
+      "source": "Recipient interviews, Nov 2026",
+      "strength": 2
+    },
+    {
+      "id": "E5",
+      "claim": "Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks",
+      "source": "Engineering estimate (tech lead), TRK-412",
+      "strength": 2
+    },
+    {
+      "id": "E6",
+      "claim": "Changes that are refused at the last minute are the top complaint about rerouting in rival apps",
+      "source": "Review-site scan of 3 competitors",
+      "strength": 2
+    },
+    {
+      "id": "E7",
+      "claim": "2027 goal: +40% Track revenue with the team staying at 12 people",
+      "source": "2027 company strategy deck",
+      "strength": 3
+    },
+    {
+      "id": "E8",
+      "claim": "In the 4-week beta, 298 of 1,240 people (24%) changed their drop-off in the app",
+      "source": "Beta dashboard, 3 Mar 2027",
+      "strength": 4
+    },
+    {
+      "id": "E9",
+      "claim": "Failed first tries in the beta valleys were 14%, against 23% before",
+      "source": "Route analytics, beta valleys",
+      "strength": 4
+    },
+    {
+      "id": "E10",
+      "claim": "11 of 298 changed parcels (3.7%) ended up in the wrong place",
+      "source": "Support queue, tag wrong-place",
+      "strength": 3
+    },
+    {
+      "id": "E11",
+      "claim": "137 of the 298 people (46%) tapped \"Another address\" first",
+      "source": "Track analytics, beta valleys",
+      "strength": 3
+    },
+    {
+      "id": "E12",
+      "claim": "A new address in the same valley ~5 weeks, time slots ~3 weeks",
+      "source": "Engineering estimate (tech leads, Track and Route), TRK-455",
+      "strength": 2
+    }
+  ],
+  "gaps": [
+    "Whether courier calls dropped: measured at the end of March.",
+    "How much time replanning adds to a courier's day."
+  ],
+  "assumptions": [
+    {
+      "text": "The two beta valleys behave like the other mountain routes",
+      "by": "Claude, not checked"
+    }
+  ],
+  "revisit": {
+    "previous": {
+      "date": "2026-12-16",
+      "call": "build-smaller",
+      "confidence": "medium",
+      "summary": "Almost one in four mountain deliveries fails on the first try, but full rerouting would take a quarter before anyone has tested whether people will use it. Build one choice first, a neighbour or a pickup point (option A, about 4 weeks), measure failed deliveries, then decide on the rest.",
+      "risks": {
+        "value": "medium",
+        "usability": "medium",
+        "feasibility": "low",
+        "viability": "low"
+      },
+      "file": "decision.json"
+    },
+    "checks": [
+      {
+        "kind": "flip-fact",
+        "item": "Fewer than 10% of people who are offered the choice use it",
+        "status": "holds",
+        "would_change_to": "dont-build",
+        "result": "24% used it, well above 10%.",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "kind": "flip-fact",
+        "item": "More than 40% of people who change a drop-off want a different address",
+        "status": "triggered",
+        "would_change_to": "build",
+        "result": "46% wanted a different address, so the call moves to build.",
+        "evidence": [
+          "E11"
+        ]
+      },
+      {
+        "kind": "kill-criterion",
+        "item": "Fewer than 10% of people offered the choice use it after 4 weeks",
+        "status": "holds",
+        "result": "24% used it.",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "kind": "kill-criterion",
+        "item": "More than 5% of changed parcels end up in the wrong place",
+        "status": "holds",
+        "result": "3.7% of changed parcels.",
+        "evidence": [
+          "E10"
+        ]
+      },
+      {
+        "kind": "metric",
+        "item": "Failed first tries in the beta valleys: Under 15% (today 23%) by End of February",
+        "status": "holds",
+        "result": "14% in the beta valleys.",
+        "evidence": [
+          "E9"
+        ]
+      },
+      {
+        "kind": "metric",
+        "item": "People offered the choice who use it: At least 20% by End of February",
+        "status": "holds",
+        "result": "24% in the beta.",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "kind": "metric",
+        "item": "Courier calls about drop-offs: Under 1,000 a month (today ~1,900) by End of March",
+        "status": "open",
+        "result": "Measured at the end of March."
+      }
+    ],
+    "changes": [
+      {
+        "text": "The next thing people want is a different address: 137 of 298 tapped it before choosing a neighbour or pickup point.",
+        "evidence": [
+          "E11"
+        ]
+      }
+    ]
+  }
+}

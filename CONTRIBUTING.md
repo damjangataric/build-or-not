@@ -11,7 +11,7 @@ Thanks for helping.
 ## Before a pull request
 ```bash
 cd tests && python -m unittest
-python build-or-not/scripts/render.py examples/self-serve-onboarding/decision.json -o /tmp/decision.html
+python build-or-not/scripts/render.py examples/track-reroute/decision.json -o /tmp/decision.html
 ```
 If you change the example, copy it to `build-or-not/assets/example-decision.json` too (a test checks they match). If you change the page, re-render `docs/index.html` and `docs/brand-pack.html`.
 

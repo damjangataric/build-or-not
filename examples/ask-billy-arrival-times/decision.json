@@ -1,0 +1,198 @@
+{
+  "schema_version": "1",
+  "title": "Arrival times from Ask Billy (sample)",
+  "question": "Should Ask Billy tell people when their parcel will arrive?",
+  "level": "feature",
+  "status": "draft",
+  "date": "2027-01-12",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Senior PM, Ask Billy",
+  "audience": "external",
+  "verdict": {
+    "call": "build-smaller",
+    "confidence": "medium",
+    "summary": "\"When will it arrive?\" is the question people ask most, but Billy's early guesses are too optimistic. Build time windows for open roads only (option A), agree the quality bar before the build, and add bad-weather days once parcels arrive inside Billy's window at least 90% of the time."
+  },
+  "reasons": [
+    {
+      "text": "44% of the questions people send from Track ask when a parcel will arrive.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "text": "In a replay of 60 past deliveries, Billy named a time that was too early for 38 of them.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "text": "A missed promise is worse than no promise: people who are told a time and wait for nothing contact support twice.",
+      "evidence": [
+        "E3"
+      ]
+    }
+  ],
+  "problem": {
+    "statement": "Track shows where a parcel is, but not when it will arrive, so people ask support or wait at home all day.",
+    "who": "People in mountain villages waiting for a parcel",
+    "size": "About 7,900 of 18,000 support questions a month",
+    "today": "Support staff read the courier's route and guess.",
+    "evidence": [
+      "E1"
+    ]
+  },
+  "risks": [
+    {
+      "risk": "value",
+      "rating": "medium",
+      "summary": "The question is common, but we don't know how narrow a window has to be before people can plan their day by it.",
+      "evidence": [
+        "E1",
+        "E4"
+      ]
+    },
+    {
+      "risk": "usability",
+      "rating": "low",
+      "summary": "Billy answers in the Track chat people already use, with a window and the reason for it.",
+      "evidence": [
+        "E4"
+      ]
+    },
+    {
+      "risk": "feasibility",
+      "rating": "medium",
+      "summary": "Route has 14 months of trips, weather and closures to learn from, but Billy's first guesses ran early.",
+      "evidence": [
+        "E2",
+        "E5"
+      ]
+    },
+    {
+      "risk": "viability",
+      "rating": "medium",
+      "summary": "Every missed window costs a support contact and some trust, for a product that has no revenue yet.",
+      "evidence": [
+        "E3"
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "option": "Time windows on open roads only",
+      "why": "Covers most days, and keeps the first bar small enough to check against real arrivals.",
+      "chosen": true
+    },
+    {
+      "option": "Exact times for every parcel",
+      "why": "What people would like best, but snow and closed roads make it a promise Billy can't keep."
+    },
+    {
+      "option": "Show the courier's next stops, without AI",
+      "why": "Cheaper and always true, but people still have to work out the time themselves."
+    },
+    {
+      "option": "Do nothing",
+      "why": "Keeps about 7,900 arrival questions a month in the support queue."
+    }
+  ],
+  "score": {
+    "method": "ice",
+    "impact": {
+      "value": 6,
+      "basis": "Could answer up to 44% of support questions; today's guesses run early",
+      "by": "Senior PM, Ask Billy",
+      "evidence": [
+        "E1",
+        "E2"
+      ]
+    },
+    "ease": {
+      "value": 7,
+      "basis": "Trip data is ready; the chat already exists in Track",
+      "by": "Tech lead",
+      "evidence": [
+        "E5"
+      ]
+    }
+  },
+  "next": {
+    "metrics": [
+      {
+        "metric": "Arrival questions that reach support",
+        "target": "Under 4,000 a month (today about 7,900)",
+        "by": "6 weeks after launch"
+      }
+    ],
+    "kill_criteria": [
+      "Billy names a time for a closed road, after the bar is met"
+    ],
+    "first_step": "Replay 200 past deliveries on open roads, and compare Billy's window with the real arrival time."
+  },
+  "ai_bar": {
+    "proposed_by": "Senior PM, Ask Billy (draft, not agreed)",
+    "failure_modes": [
+      {
+        "name": "Promise on a closed road",
+        "definition": "Billy gives an arrival time although the road is closed or has a weather warning.",
+        "target": 99,
+        "must_pass": true,
+        "evidence": [
+          "E3"
+        ]
+      },
+      {
+        "name": "Too optimistic",
+        "definition": "The parcel arrives after the end of the window Billy gave.",
+        "target": 90,
+        "evidence": [
+          "E2"
+        ]
+      },
+      {
+        "name": "Window too wide",
+        "definition": "The window is longer than two hours, so nobody can plan by it.",
+        "target": 80,
+        "evidence": [
+          "E4"
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "44% of about 18,000 monthly support questions from Track ask when a parcel will arrive.",
+      "source": "Support tags, Q4 2026",
+      "strength": 3
+    },
+    {
+      "id": "E2",
+      "claim": "Billy's time was too early for 38 of 60 replayed deliveries, by a median of 47 minutes.",
+      "source": "Prototype replay, Dec 2026",
+      "strength": 3
+    },
+    {
+      "id": "E3",
+      "claim": "People who were given a time that was missed usually contact support twice.",
+      "source": "Support lead, conversation 8 Jan 2027",
+      "strength": 1
+    },
+    {
+      "id": "E4",
+      "claim": "Five people said a two-hour window is enough to plan by, if it's right.",
+      "source": "Recipient interviews, Dec 2026",
+      "strength": 2
+    },
+    {
+      "id": "E5",
+      "claim": "Route holds 14 months of trips with weather and road closures.",
+      "source": "Platform team",
+      "strength": 3
+    }
+  ],
+  "gaps": [
+    "How often a parcel arrives inside a two-hour window: not measured yet."
+  ]
+}

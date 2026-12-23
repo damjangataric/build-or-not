@@ -12,7 +12,7 @@ import decision as D  # noqa: E402
 import render as R  # noqa: E402
 import theme as T  # noqa: E402
 
-SAMPLE = os.path.join(REPO, "examples", "self-serve-onboarding", "decision.json")
+SAMPLE = os.path.join(REPO, "examples", "track-reroute", "decision.json")
 
 
 def sample():
@@ -297,8 +297,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-REVISIT = os.path.join(REPO, "examples", "self-serve-onboarding", "revisit-2027-03.json")
-AI = os.path.join(REPO, "examples", "support-reply-drafts", "decision.json")
+REVISIT = os.path.join(REPO, "examples", "track-reroute", "revisit-2027-03.json")
+AI = os.path.join(REPO, "examples", "ask-billy-arrival-times", "decision.json")
 import revisit as RV  # noqa: E402
 
 
@@ -344,7 +344,7 @@ class RevisitTests(unittest.TestCase):
     def test_hit_kill_criterion_with_same_call_warns(self):
         d = RV.start(sample(), "decision.json", "2027-03-04")
         kc = [c for c in d["revisit"]["checks"] if c["kind"] == "kill-criterion"][0]
-        kc.update(status="triggered", result="22% imported without help")
+        kc.update(status="triggered", result="7% used it")
         self.assertTrue(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
         d["verdict"]["call"] = "dont-build"
         self.assertFalse(any("Kill criterion hit" in w for w in D.auto_warnings(d)))
@@ -427,7 +427,7 @@ class ScoreTests(unittest.TestCase):
     def test_rice(self):
         d = sample()
         d["score"] = {"method": "rice",
-                      "reach": {"value": 140, "basis": "trials per quarter", "evidence": ["E1"]},
+                      "reach": {"value": 140, "basis": "deliveries per quarter", "evidence": ["E1"]},
                       "impact": {"value": 2, "by": "PM"},
                       "effort": {"value": 4, "basis": "person-months", "evidence": ["E5"]}}
         self.assertEqual(D.check(d), [])
@@ -457,39 +457,39 @@ class PrintTests(unittest.TestCase):
         self.assertIn("html, body, .page { background: #FFFFFF; }", css_print)
 
 
-def partner_sample():
-    with open(os.path.join(REPO, "examples", "partner-booking-api", "decision.json"), encoding="utf-8") as fh:
+def resort_sample():
+    with open(os.path.join(REPO, "examples", "resort-delivery-api", "decision.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 class RiskRowTests(unittest.TestCase):
     def test_rows_start_closed_with_numbers_in_fixed_order(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         rows = re.findall(r'<details class="rk" id="risk-(\w+)"( open)?>', page)
         self.assertEqual([r[0] for r in rows], ["value", "usability", "feasibility", "viability"])
         self.assertTrue(all(not r[1] for r in rows))
         self.assertEqual(re.findall(r'<span class="rk-num" aria-hidden="true">(\d)</span>', page), ["1", "2", "3", "4"])
 
     def test_row_carries_rating_takeaway_and_evidence(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         row = page.split('id="risk-value"')[1].split("</summary>")[0]
         self.assertIn('class="pill r-high"', row)
-        self.assertIn("Ops would use it every day", row)
+        self.assertIn("Support would use it every day", row)
         self.assertIn('class="rk-ev"', row)
 
     def test_panel_holds_audiences_edge_and_sources_once(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         panel = page.split('id="risk-value"')[1].split("</details>")[0].split("</summary>")[1]
-        self.assertIn("Ops team", panel)
-        self.assertIn("Partners", panel)
+        self.assertIn("Support team", panel)
+        self.assertIn("Resorts", panel)
         self.assertIn("Our edge, as Principal PM sees it", panel)
         self.assertEqual(panel.count('href="#ev-E1"'), 1)
 
     def test_rows_print_open(self):
-        page = R.render(partner_sample(), T.default(), for_print=True)
+        page = R.render(resort_sample(), T.default(), for_print=True)
         self.assertEqual(page.count('<details class="rk" id="risk-'), page.count('" open>\n  <summary class="rk-row">'))
 
     def test_appendix_is_set_apart(self):
-        page = R.render(partner_sample(), T.default())
+        page = R.render(resort_sample(), T.default())
         self.assertIn('<div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p>', page)
         self.assertNotIn('class="partnav"', page)

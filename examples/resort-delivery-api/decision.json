@@ -1,0 +1,211 @@
+{
+  "schema_version": "1",
+  "title": "Delivery API for resorts and our support team (sample)",
+  "question": "Should we build a delivery API for resorts and our support team?",
+  "level": "product",
+  "status": "draft",
+  "date": "2027-01-20",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Principal PM, Connect",
+  "audience": "both",
+  "verdict": {
+    "call": "build-smaller",
+    "confidence": "low",
+    "summary": "Our support team needs the API now; paying resorts are unproven. Build the internal API to resort standards (option A) and test demand with three resorts before building billing or a developer portal."
+  },
+  "reasons": [
+    {
+      "text": "Support staff type about 1,400 delivery changes a month from resort emails into Connect.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "text": "Two of the five resorts we spoke to would pay; three would only use a free tier.",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "text": "An API for support on the resort data model costs 8 weeks; the full product with billing and portal costs about 26.",
+      "evidence": [
+        "E5"
+      ]
+    }
+  ],
+  "flip_facts": [
+    {
+      "fact": "Three pilot resorts go live and send at least 300 deliveries a month each",
+      "would_change_to": "build",
+      "how_to_find": "Resort pilot, 8 weeks"
+    },
+    {
+      "fact": "The internal API saves support under 20 hours a month",
+      "would_change_to": "dont-build",
+      "how_to_find": "Time tracking for 4 weeks after the internal API ships"
+    }
+  ],
+  "differentiator": {
+    "text": "Live road and weather status for every mountain route, which none of the delivery APIs we looked at offers resorts today.",
+    "risk": "value",
+    "by": "Principal PM"
+  },
+  "problem": {
+    "statement": "Resorts email delivery changes for their guests, support types them in by hand, and guests can't see them until someone does.",
+    "who": "9 support staff; resorts that receive parcels for guests",
+    "size": "About 1,400 changes typed in by hand each month",
+    "today": "Support copies changes from resort emails into the Connect admin screen.",
+    "evidence": [
+      "E1",
+      "E2"
+    ]
+  },
+  "risks": [
+    {
+      "risk": "value",
+      "rating": "high",
+      "summary": "Support would use it every day; whether resorts will pay is unproven.",
+      "evidence": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "by_audience": [
+        {
+          "audience": "Support team",
+          "rating": "low",
+          "summary": "1,400 changes typed by hand a month, and support asked for this twice.",
+          "evidence": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "audience": "Resorts",
+          "rating": "high",
+          "summary": "Two of five interviewed would pay; a competitor's API has few public users.",
+          "evidence": [
+            "E3",
+            "E4"
+          ]
+        }
+      ]
+    },
+    {
+      "risk": "usability",
+      "rating": "medium",
+      "summary": "Resorts expect their own keys and good docs; a portal is not in the first slice.",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "risk": "feasibility",
+      "rating": "low",
+      "summary": "Connect already has an internal interface; the work is sign-in, rate limits and docs.",
+      "evidence": [
+        "E5"
+      ]
+    },
+    {
+      "risk": "viability",
+      "rating": "high",
+      "summary": "Pricing and resort support are undefined, and legal needs a data-processing agreement per resort.",
+      "evidence": [
+        "E6"
+      ],
+      "by_audience": [
+        {
+          "audience": "Support team",
+          "rating": "low",
+          "summary": "Internal use needs no contract or pricing.",
+          "evidence": [
+            "E6"
+          ]
+        },
+        {
+          "audience": "Resorts",
+          "rating": "high",
+          "summary": "Needs pricing, a support model and a data-processing agreement for each resort.",
+          "evidence": [
+            "E6"
+          ]
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "option": "Internal API on the resort data model, then a pilot with three resorts",
+      "why": "Solves the support problem now and tests resort demand without billing or a portal.",
+      "chosen": true
+    },
+    {
+      "option": "Full resort product with billing and portal",
+      "why": "Ready for resorts, but 26 weeks before anyone tests whether they pay."
+    },
+    {
+      "option": "Read the resort emails automatically",
+      "why": "Cheapest, but builds nothing that resorts can use later."
+    },
+    {
+      "option": "Do nothing",
+      "why": "Keeps 1,400 changes a month typed in by hand."
+    }
+  ],
+  "next": {
+    "metrics": [
+      {
+        "metric": "Changes typed in by hand per month",
+        "target": "Under 300 (today about 1,400)",
+        "by": "End of April"
+      }
+    ],
+    "kill_criteria": [
+      "Fewer than two resorts agree to a pilot by the end of March"
+    ],
+    "first_step": "Sign up three pilot resorts from the five interviewed."
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "Support types in about 1,400 delivery changes a month from resort emails.",
+      "source": "Connect audit log, Dec 2026",
+      "strength": 3
+    },
+    {
+      "id": "E2",
+      "claim": "Support asked for an automated way in two quarterly reviews.",
+      "source": "Support quarterly reviews",
+      "strength": 1
+    },
+    {
+      "id": "E3",
+      "claim": "Two of five resorts interviewed said they would pay for API access.",
+      "source": "Resort interviews, Jan 2027",
+      "strength": 2
+    },
+    {
+      "id": "E4",
+      "claim": "A competitor's delivery API lists 14 public integrations after two years.",
+      "source": "Competitor developer site",
+      "strength": 2
+    },
+    {
+      "id": "E5",
+      "claim": "Tech lead estimates 8 weeks for the internal API and 26 for the full resort product.",
+      "source": "Tech lead estimate",
+      "strength": 1
+    },
+    {
+      "id": "E6",
+      "claim": "Legal requires a data-processing agreement with each resort that sends guest addresses.",
+      "source": "Legal, Jan 2027",
+      "strength": 3
+    }
+  ],
+  "gaps": [
+    "What resorts would pay per delivery.",
+    "How many hours the internal API saves."
+  ]
+}

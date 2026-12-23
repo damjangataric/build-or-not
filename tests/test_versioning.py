@@ -14,8 +14,8 @@ import render as R  # noqa: E402
 import revisit as RV  # noqa: E402
 import versioning as V  # noqa: E402
 
-SAMPLE = os.path.join(REPO, "examples", "self-serve-onboarding", "decision.json")
-STEM = "self-serve-onboarding-for-mid-market-sample-decision"
+SAMPLE = os.path.join(REPO, "examples", "track-reroute", "decision.json")
+STEM = "reroute-your-own-parcel-in-track-sample-decision"
 
 
 class VersionedFiles(unittest.TestCase):

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The live samples and the README image use Vertigoat's brand. The first sample is also there in the default look (`docs/default-look.html`), and the old brand-pack link forwards to the main sample. The skill itself is the same.
+
 ## [0.2.2] - 2026-12-23
 
 ### Changed

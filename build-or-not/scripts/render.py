@@ -268,8 +268,20 @@ def group_parts(parts):
     return "".join(out)
 
 
+def two_rows(note):
+    """The footer note as HTML, split near the middle to balance the two-row credit: at a sentence end, else at a comma."""
+    ends = [m.start() for m in re.finditer(r"(?<=[.!?])\s+", note)]
+    if not ends and len(note) > 60:
+        ends = [m.start() for m in re.finditer(r"(?<=,)\s+", note)]
+    if not ends:
+        return e(note)
+    i = min(ends, key=lambda x: abs(x - len(note) / 2))
+    return f"{e(note[:i])} <br>{e(note[i:].strip())}"
+
+
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
-    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary).
+    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary,
+    with risk, evidence and check labels in shades of the primary and the accent).
     Default: brand under a brand theme, semantic otherwise. for_print: evidence appendix opened, for --pdf."""
     idx = D.evidence_index(d)
     v = d["verdict"]
@@ -472,17 +484,17 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
                      f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section>')
 
     if d.get("method"):
-        method = e(d["method"])
+        method = two_rows(d["method"])
     else:
-        method = (e("Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad's confidence meter),")
-                  + "<br>" + e("pre-mortem (Klein)."))
+        method = two_rows("Four product risks (Cagan), opportunity before solution (Torres), "
+                          "evidence strength (Gilad's confidence meter), pre-mortem (Klein).")
     footer = f'<footer><p>{method}</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
     faces = T.font_faces(theme)
-    body_class = ' class="brand"' if theme.get("brand") else ""
+    body_class = f' class="brand{" own-marks" if in_brand else ""}"' if theme.get("brand") else ""
     links = theme.get("font_links") or []
     font_links = ""
     if links:

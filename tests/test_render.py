@@ -182,12 +182,12 @@ class ThemeTests(unittest.TestCase):
             self.assertGreaterEqual(T.contrast(v["accent-ink"], v["bg"]), 4.5)
             self.assertGreaterEqual(T.contrast(v["on-accent"], v["accent"]), 4.5)
 
-    def _css_pack(self, tmp, dark_accent):
+    def _css_pack(self, tmp, dark_accent, extra=""):
         os.makedirs(os.path.join(tmp, "css"))
         with open(os.path.join(tmp, "brand.json"), "w") as fh:
             json.dump({"brand": {"name": "Peak"}}, fh)
         with open(os.path.join(tmp, "css", "brand.css"), "w") as fh:
-            fh.write(":root { --color-brand-night: #14213D; --color-brand-snow: #F7FAFC; --color-brand-glacier: #CFE3EF; "
+            fh.write(":root { " + extra + "--color-brand-night: #14213D; --color-brand-snow: #F7FAFC; --color-brand-glacier: #CFE3EF; "
                      "--color-primary: #14213D; --color-accent: #B84300; --color-surface: #FDFEFF; --color-background: #F7FAFC; "
                      "--color-text: #14213D; --color-text-muted: #435C7A; }\n"
                      '[data-theme="dark"] { --color-accent: %s; }' % dark_accent)
@@ -217,6 +217,19 @@ class ThemeTests(unittest.TestCase):
             v = T.resolve(style={"primary": primary, "accent": accent})["vars"]
             for ink in ("badge-ink", "on-primary"):
                 self.assertGreaterEqual(T.contrast(v[ink], v["primary"]), 4.5, (primary, accent, ink))
+
+    def test_labels_use_the_brands_own_middle_shade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = self._css_pack(tmp, "#FF6B1A")
+            self.assertTrue(T.contrast(v["tint"], v["bg"]) < T.contrast(v["shade"], v["bg"]) < T.contrast(v["primary"], v["bg"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._css_pack(tmp, "#FF6B1A", "--color-brand-ridge: #2F6096;")["shade"], "#2F6096")
+
+    def test_labels_stay_readable_for_any_brand(self):
+        for primary, accent in (("#111111", "#FCAB01"), ("#1B7F79", "#E4572E"), ("#F2C230", "#1D3D8F"), ("#C2185B", "#C2185B"), ("#666666", "#666666")):
+            v = T.resolve(style={"primary": primary, "accent": accent})["vars"]
+            for ink, fill in (("on-shade", "shade"), ("on-accent", "accent"), ("text", "tint")):
+                self.assertGreaterEqual(T.contrast(v[ink], v[fill]), 4.5, (primary, ink))
 
     def test_text_stays_readable_on_the_tint(self):
         for primary in ("#111111", "#F2C230", "#1B7F79", "#D9D9D9", "#C2185B"):
@@ -265,10 +278,16 @@ class RenderTests(unittest.TestCase):
         hrefs = [h for h in __import__("re").findall(r'<link [^>]*href="([^"]+)"', page)]
         self.assertTrue(hrefs)
         self.assertTrue(all(h.startswith("https://fonts.g") for h in hrefs))
-        self.assertIn('<body class="brand">', page)
+        self.assertIn('<body class="brand own-marks">', page)
+        self.assertIn('<body class="brand">', R.render(sample(), th, "semantic"))
         self.assertIn("verdict v-build-smaller in-brand", page)
         self.assertNotIn("v-build-smaller in-brand", R.render(sample(), th, "semantic"))
         self.assertNotIn("v-build-smaller in-brand", R.render(sample(), T.default()))
+
+    def test_footer_note_takes_two_rows(self):
+        self.assertEqual(R.two_rows("One here. Two <b> here."), "One here. <br>Two &lt;b&gt; here.")
+        self.assertEqual(R.two_rows("Only one sentence, short"), "Only one sentence, short")
+        self.assertIn("(Torres), <br>evidence strength", R.render({**sample(), "method": ""}, T.default()))
 
     def test_header_is_a_document_line(self):
         d = sample()

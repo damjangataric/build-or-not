@@ -124,7 +124,7 @@ python scripts/render.py decision.json --style style.json             # style gi
   1. **Brand pack.** Look for installed brand-system packs: skill folders named `<something>-brand` that have `brand.json` and either `css/brand.css` or `tokens.json`. There can be several. If the user named a brand, use it. Otherwise show every installed brand as a choice, the user's default first (`references/brands.md` says how to find the packs and the default).
      If none is installed, ask **once**: "Do you have a brand pack you can upload (a zip or folder)?" `--brand` takes the zip as it is. Only if they have none, offer a style given now.
   2. **Style given now.** Otherwise the user can give colours, a font or a logo (save them as `style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, and `google_fonts` for fonts to load from Google Fonts).
-  With a brand pack or style, the verdict box uses the brand accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build) as the alternative: `--verdict-colours semantic`.
+  With a brand pack or style, the verdict badge uses the brand accent, and a pale shade of the primary fills the panels. Offer the call colours (green build, blue build smaller, amber not yet, red don't build) as the alternative: `--verdict-colours semantic`.
   3. **Default.** Otherwise use the default.
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for the verdict box, rules and marks; only links switch to a darker colour.

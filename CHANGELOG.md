@@ -9,7 +9,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 - The samples now follow one made-up company, Vertigoat, which gets parcels to places vans give up on: rerouting your own parcel (with its revisit three months later), arrival times from an AI assistant, and a delivery API for resorts. The brand-pack page uses Vertigoat's brand, made with brand-system 0.3.4.
 - In the revisit sample, a flip fact came true and changed the call, so the page shows what that looks like.
-- The skill's behaviour is unchanged.
+
+### Fixed
+- Pages in a brand's colours looked almost all white and grey, with only the accent showing. They now follow the 60-30-10 rule for every brand: a light page, then the primary colour and a pale shade of it (page surround, verdict box, "What would change our mind", evidence line, appendix), then the accent (verdict badge, rules, marks). The PDF stays white.
+- When a brand has a bright accent for dark areas and a darker one for text, fills use the bright one and links the darker one.
 
 ## [0.2.1] - 2026-12-22
 

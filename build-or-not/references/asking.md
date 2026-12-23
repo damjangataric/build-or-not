@@ -32,7 +32,7 @@ Check the tools available in this session. Don't name the tool to the user; just
 | Outcome | Style, one brand pack installed | Use the <Brand> style · Upload another pack · Give colours now · Default |
 | Outcome | Style, several installed | One option per brand, the user's default first · Another style (`brands.md`) |
 | Outcome | Style, none installed | Upload a brand pack · Give colours now · Default |
-| Outcome | Verdict colours (with a brand) | Brand accent · Call colours |
+| Outcome | Verdict colours (with a brand) | Brand colours · Call colours |
 | Outcome | Score | No score (recommended unless ranking) · ICE · RICE |
 | Outcome | Next step | The fitting next step · Something else · Done |
 | Revisit | Each check | Holds · Came true / hit / missed · No result yet (then ask what was found) |

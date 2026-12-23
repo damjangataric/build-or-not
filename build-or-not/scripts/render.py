@@ -269,7 +269,7 @@ def group_parts(parts):
 
 
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
-    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
+    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary).
     Default: brand under a brand theme, semantic otherwise. for_print: evidence appendix opened, for --pdf."""
     idx = D.evidence_index(d)
     v = d["verdict"]
@@ -578,7 +578,7 @@ def main(argv=None):
     ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
-                    help="verdict box in the brand accent, or in the call colours (green, blue, amber, red). "
+                    help="verdict box in the brand colours, or in the call colours (green, blue, amber, red). "
                          "Default: brand with a brand pack or style, semantic otherwise")
     ap.add_argument("--pdf", nargs="?", const="", metavar="FILE",
                     help="also save an A4 PDF (default: next to the page) using a headless Chrome, Chromium or Edge")

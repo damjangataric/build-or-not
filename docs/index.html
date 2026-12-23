@@ -118,8 +118,6 @@ section > h2 + :not(.kicker) { margin-top: var(--space-md); }
 /* brand themes: the brand accent as a fill, since many brand accents are too light to be text */
 .brand h1 { padding-bottom: var(--space-md); border-bottom: 4px solid var(--accent); }
 .brand section > h2::before, .brand h2.label::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.45em; background: var(--accent); border-radius: 2px; vertical-align: 0.08em; }
-.brand .alts li.chosen { border-top-color: var(--accent); }
-.brand .chosen .opt-key { color: var(--primary); }
 /* verdict in brand colours instead of the green/blue/amber/red call colours */
 .verdict.in-brand { --vc: var(--accent); --vbg: var(--tint); border-color: transparent; }
 .verdict.in-brand .v-badge { background: var(--primary); color: var(--on-primary); }
@@ -129,7 +127,6 @@ section > h2 + :not(.kicker) { margin-top: var(--space-md); }
 body.brand { background: var(--tint); }
 .brand .page { border-top: 12px solid var(--primary); }
 .brand .card.flip, .brand .sc-row, .brand .part-appendix { background: var(--tint); }
-.brand .part-appendix { border-top-color: var(--primary); }
 .brand .card.flip li { border-color: color-mix(in srgb, var(--primary) 20%, transparent); }
 .brand .verdict.in-brand a, .brand .sc-row a, .brand .sc-go, .brand .part-appendix a:not(.chip), .brand .part-appendix .open-word { color: var(--primary); }
 
@@ -172,14 +169,16 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .evidence .src { color: var(--muted); font-size: 14px; width: 28%; }
 .evidence tr:target { background: var(--surface); }
 
-/* options: parallel items on one hairline grid instead of boxes */
-.alts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg) var(--space-xl); }
-.alts li { display: grid; grid-template-columns: var(--space-xl) minmax(0, 1fr); align-items: start; border-top: 1px solid var(--border); padding-top: var(--space-sm); scroll-margin-top: var(--space-lg); }
-.alts li.chosen { border-top: 2px solid var(--primary); }
-.alts li:target { background: var(--surface); box-shadow: 0 0 0 var(--space-xs) var(--surface); }
+/* options: equal cards. The recommended one differs in four ways that do not need colour: a thick border, a fill, a solid label and a solid letter */
+.alts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-md); }
+.alts li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-sm); align-items: start; border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-md); scroll-margin-top: var(--space-lg); }
+.alts li.chosen { border: 2px solid var(--primary); padding: calc(var(--space-md) - 1px); background: var(--tint, color-mix(in srgb, var(--primary) 7%, var(--bg))); }
+.alts li:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 /* Option letters: set in the heading face so "option B" in the text has something clear to point at */
-.opt-key { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-verdict); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
-.chosen .opt-key { color: var(--primary); }
+.opt-key { display: grid; place-items: center; height: 32px; border-radius: 6px; font-family: var(--font-heading); font-weight: 600; font-size: var(--text-h2); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
+.chosen .opt-key { background: var(--primary); color: var(--on-primary, var(--bg)); }
+.chosen .alt-h .tag:first-of-type { order: -1; margin-bottom: 2px; padding: 3px 10px; border-radius: 999px; background: var(--primary); color: var(--on-primary, var(--bg)); }
+.alts .chosen p { color: var(--text); }
 a.optref { font-weight: 600; white-space: nowrap; }
 .alts p { margin: var(--space-2xs) 0 0; color: var(--muted); font-size: 14px; }
 .alt-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -210,12 +209,13 @@ footer p { margin: 0; }
   .risks th, .risks td { border: 0; padding: 0; width: auto !important; }
   .risks .rsum, .risks .rev { grid-column: 1 / -1; }
   footer { flex-direction: column; }
+  footer p:not(.made) br { display: none; }
 }
 
 /* parts: named blocks of the page on their own band (today the evidence appendix). Tints never use the red,
    amber and green that mean risk and evidence. */
 .part { margin: var(--space-2xl) calc(-1 * var(--space-xl)) 0; padding: var(--space-xl) var(--space-xl) var(--space-xl); background: var(--part-bg, transparent); }
-.part-appendix { --part-bg: var(--surface); margin-top: var(--space-2xl); border-top: 3px double var(--border); }
+.part-appendix { --part-bg: var(--surface); margin-top: var(--space-2xl); border-top: 1px solid var(--border); }
 .partnav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); align-items: baseline; margin-top: var(--space-xl); font-size: var(--text-sm); }
 .partnav span { color: var(--muted); }
 .partnav a { color: var(--primary); font-weight: 600; }
@@ -231,10 +231,12 @@ footer p { margin: 0; }
 @media (max-width: 720px) { .part { margin-left: calc(-1 * var(--space-md)); margin-right: calc(-1 * var(--space-md)); padding: var(--space-lg) var(--space-md); } }
 
 /* four risks: one compact row each (name, rating, takeaway, evidence); the row opens a contained detail panel */
-.rk { border-top: 1px solid var(--border); scroll-margin-top: var(--space-lg); }
+/* The row sits inside its lines with a gap, so an open (or hovered) block never touches them. Corners stay small whatever the brand radius. */
+.rk { --rk-r: min(var(--radius), 8px); padding-block: var(--space-2xs); border-top: 1px solid var(--border); scroll-margin-top: var(--space-lg); }
+.rk[open] { padding-block: var(--space-xs); }
 .rk:last-of-type { border-bottom: 1px solid var(--border); }
 .rk-row { display: grid; grid-template-columns: 9.75rem 5rem minmax(0, 1fr) 8.5rem 1rem; align-items: baseline; gap: var(--space-md);
-  padding: var(--space-sm) var(--space-xs); cursor: pointer; list-style: none; border-radius: var(--radius); }
+  padding: var(--space-sm) var(--space-xs); cursor: pointer; list-style: none; border-radius: var(--rk-r); }
 .rk-row::-webkit-details-marker { display: none; }
 .rk-row:hover { background: var(--surface); }
 .rk-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -247,10 +249,11 @@ footer p { margin: 0; }
 .rk-chev { width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); align-self: center; justify-self: center; margin-top: -4px; transition: transform .15s; }
 .rk[open] .rk-chev { transform: rotate(-135deg); margin-top: 4px; }
 .rk[open] { --rk-panel: color-mix(in srgb, var(--primary) 5%, var(--bg)); }
-.rk[open] > .rk-row { background: var(--rk-panel); border-radius: var(--radius) var(--radius) 0 0; }
+.brand .rk[open] { --rk-panel: color-mix(in srgb, var(--tint) 45%, var(--bg)); }
+.rk[open] > .rk-row { background: var(--rk-panel); border-radius: var(--rk-r) var(--rk-r) 0 0; }
 .rk[open] > .rk-row:hover { background: var(--rk-panel); }
-.rk-panel { margin: 0 0 var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-md) calc(9.75rem + 5rem + 2 * var(--space-md) + var(--space-xs));
-  background: var(--rk-panel); border-radius: 0 0 var(--radius) var(--radius); font-size: var(--text-sm); }
+.rk-panel { padding: var(--space-sm) var(--space-md) var(--space-md) calc(9.75rem + 5rem + 2 * var(--space-md) + var(--space-xs));
+  background: var(--rk-panel); border-radius: 0 0 var(--rk-r) var(--rk-r); font-size: var(--text-sm); }
 .rk-q { margin: 0 0 var(--space-sm); color: var(--muted); }
 .rk-auds { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-sm); margin: 0 0 var(--space-sm); }
 .rk-aud { padding: var(--space-xs) var(--space-sm); background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); }
@@ -268,7 +271,7 @@ footer p { margin: 0; }
   .rk-chev { grid-column: 3; grid-row: 1; }
   .rk-panel { padding-left: var(--space-sm); }
 }
-@media print { .rk-chev { display: none; } .rk-num { color: #EDEDED; } .rk-row, .rk[open] > .rk-row, .rk-panel { background: #FFFFFF; } .rk { break-inside: avoid; } }
+@media print { .rk-chev { display: none; } .rk-num { color: #EDEDED; } .rk-row, .rk[open] > .rk-row, .rk-panel { background: #FFFFFF; } .rk, .rk[open] { break-inside: avoid; padding-block: 0; } }
 
 /* summary strip: the four risks and the evidence at a glance, so the call reads without scrolling */
 .scorecard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); margin: 0 0 var(--space-md); }
@@ -329,6 +332,23 @@ footer p { margin: 0; }
 .open-word::before { content: "Show"; }
 details[open] .open-word::before { content: "Hide"; }
 .appendix details[open] > summary { margin-bottom: var(--space-xs); }
+
+/* labels in the brand's own colours: pale shade, middle shade and accent say how much attention something needs,
+   and darker evidence tags are stronger. The words always say it too. --verdict-colours semantic keeps green, amber and red. */
+.own-marks .r-low { color: var(--text); background: var(--tint); }
+.own-marks .r-medium, .own-marks .k-holds { color: var(--on-shade); background: var(--shade); }
+.own-marks .r-high, .own-marks .k-triggered { color: var(--on-accent); background: var(--accent); }
+.own-marks .k-open { color: var(--text); background: var(--bg); box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .chip.s4 { color: var(--on-primary); background: var(--primary); }
+.own-marks .chip.s3 { color: var(--on-shade); background: var(--shade); }
+.own-marks .chip.s2 { color: var(--text); background: var(--tint); box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .chip.s1 { color: var(--text); background: var(--bg); box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .chip.s0 { color: var(--muted); background: var(--bg); box-shadow: none; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.own-marks .meter i.on { background: var(--primary); }
+.own-marks .sc-gaps { color: var(--text); }
+.own-marks .sc-gaps::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
+.own-marks .warn { color: var(--text); background: var(--bg); border: 2px solid var(--accent); }
+.own-marks .warn b, .own-marks .aibar .tag { color: var(--primary); }
 
 /* phones: tables become labelled cards */
 @media (max-width: 720px) {
@@ -422,7 +442,7 @@ details[open] .open-word::before { content: "Hide"; }
   <span class="rk-ev"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></span><span class="rk-chev" aria-hidden="true"></span></summary>
   <div class="rk-panel"><p class="rk-q">Does it work for the business: sales, finance, legal, support?</p><div class="rk-foot"><span class="rk-src">Sources</span><span class="chips"><a class="chip s3" href="#ev-E3" title="Data: Couriers take ~1,900 calls a month from people who want a different drop-off">E3</a><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% Track revenue with the team staying at 12 people">E7</a></span></div></div>
 </details></section><section id="fit"><h2>Fit and cost</h2><div class="grid2"><div class="card"><h3>Strategic fit</h3><p>Directly supports the 2027 goal of growing Track revenue 40% with the same 12 people.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% Track revenue with the team staying at 12 people">E7</a></span></p></div><div class="card"><h3>Cost</h3><p>Full rerouting needs half the Track team (5 engineers, 1 designer) for a quarter, plus help from Route. The neighbour or pickup choice alone takes about 4 weeks.</p><dl class="facts"><div><dt>Estimate</dt><dd>Full rerouting ~12 weeks; neighbour or pickup point ~4 weeks (engineering estimate)</dd></div><div><dt>Ongoing</dt><dd>Low: pickup points are already kept up to date in Route</dd></div><div><dt>What we give up</dt><dd>Delays the new notification settings by one quarter</dd></div></dl><p class="cite">Evidence <span class="chips"><a class="chip s2" href="#ev-E5" title="Anecdote: Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks">E5</a></span></p></div></div></section><section id="options"><h2>Options considered</h2><ol class="alts"><li id="opt-a" class="chosen"><span class="opt-key" aria-label="Option A">A</span><div class="opt-body"><div class="alt-h"><strong>Neighbour or pickup point first, then decide</strong><span class=tag>Recommended</span></div><p>Solves the locked door for about a third of the cost, and tests whether people will choose in the app.</p></div></li><li id="opt-b" class=""><span class="opt-key" aria-label="Option B">B</span><div class="opt-body"><div class="alt-h"><strong>Full rerouting in Q1: any address, any time slot</strong></div><p>Bigger potential win, but commits a whole quarter before the key assumption is tested.</p></div></li><li id="opt-c" class=""><span class="opt-key" aria-label="Option C">C</span><div class="opt-body"><div class="alt-h"><strong>A &quot;call your courier&quot; button</strong></div><p>Takes days to build, but adds to the 1,900 calls couriers already take on mountain roads.</p></div></li><li id="opt-d" class=""><span class="opt-key" aria-label="Option D">D</span><div class="opt-body"><div class="alt-h"><strong>Do nothing</strong></div><p>Keeps failing 23% of mountain deliveries on the first try.</p></div></li></ol></section><section id="premortem"><h2>Pre-mortem</h2><p class="kicker">Most likely reasons this fails within the next year:</p><ul class='plain'><li>People kept calling the courier, because a call feels safer than a button.</li><li>Changes came in after the van had left, were refused, and made people angrier than a failed delivery.</li><li>Neighbours got tired of taking in parcels, and pickup points in small villages filled up.</li></ul></section><section id="next"><h2>Plan if we build</h2><div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody><tr><td class='mname'>Failed first tries in the beta valleys</td><td class='num' data-label='Target'>Under 15% (today 23%)</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>People offered the choice who use it</td><td class='num' data-label='Target'>At least 20%</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>Courier calls about drop-offs</td><td class='num' data-label='Target'>Under 1,000 a month (today ~1,900)</td><td data-label='By'>End of March</td></tr></tbody></table></div><div class="grid2"><div class="card"><h3>Kill criteria</h3><ul class="plain"><li>Fewer than 10% of people offered the choice use it after 4 weeks</li><li>More than 5% of changed parcels end up in the wrong place</li></ul></div><div class="card accent"><h3>First step</h3><p>Clickable prototype of the drop-off screen with its cut-off time, tested with 6 people from two villages in the first two weeks of January.</p></div></div></section><section id="gaps"><h2>What we don&#x27;t know yet</h2><ul class='plain'><li>No test yet of whether people will change the drop-off in the app instead of calling the courier</li><li>How full the pickup points get in ski season</li></ul></section><div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p><section id="evidence" class="appendix"><details><summary><h2>Appendix: evidence</h2><span class="sum-note">7 evidence items and 2 assumptions. <span class="open-word"></span></span></summary><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td>23% of mountain deliveries fail on the first try because nobody can take the parcel</td><td class="src">Route analytics, Q3-Q4 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td>61% of people whose delivery failed had opened Track that morning</td><td class="src">Track analytics, Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td>Couriers take ~1,900 calls a month from people who want a different drop-off</td><td class="src">Courier phone logs, Oct-Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E4"><td class="eid">E4</td><td>In 8 interviews, 5 people wanted to change the drop-off themselves; 2 would still call the courier</td><td class="src">Recipient interviews, Nov 2026</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E5"><td class="eid">E5</td><td>Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks</td><td class="src">Engineering estimate (tech lead), TRK-412</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E6"><td class="eid">E6</td><td>Changes that are refused at the last minute are the top complaint about rerouting in rival apps</td><td class="src">Review-site scan of 3 competitors</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E7"><td class="eid">E7</td><td>2027 goal: +40% Track revenue with the team staying at 12 people</td><td class="src">2027 company strategy deck</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>Mountain deliveries stay near 38,000 a month in Q1 <span class=who>(PM estimate)</span></li><li>The two beta valleys behave like the other mountain routes <span class=who>(Claude, not checked)</span></li></ul></details></section></div>
-<footer><p>Four product risks (Cagan), opportunity before solution (Torres), evidence strength (Gilad&#x27;s confidence meter),<br>pre-mortem (Klein).</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>
+<footer><p>Four product risks (Cagan), opportunity before solution (Torres), <br>evidence strength (Gilad&#x27;s confidence meter), pre-mortem (Klein).</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>
 </main>
 <script>
 // Links to an evidence item open the folded appendix first.

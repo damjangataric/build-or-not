@@ -4,8 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-23
+
 ### Changed
-- The live samples and the README image use Vertigoat's brand. The first sample is also there in the default look (`docs/default-look.html`), and the old brand-pack link forwards to the main sample. The skill itself is the same.
+- The live samples and the README image use Vertigoat's brand. The first sample is also there in the default look (`docs/default-look.html`), and the old brand-pack link forwards to the main sample.
+
+### Fixed
+- The line with the decision, level, status and dates always stays in one row. With a wide brand font, its last item could drop to a second row in the PDF, next to a stray divider. A long decision title now takes a second line inside its own column.
+- Pages in a brand's colours no longer have a thick bar along the top.
+- The verdict box no longer shows a thin pale outline around its dark part, which was easy to see in brands with large corners.
 
 ## [0.2.2] - 2026-12-23
 

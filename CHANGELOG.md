@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-23
+
+### Changed
+- The samples now follow one made-up company, Vertigoat, which gets parcels to places vans give up on: rerouting your own parcel (with its revisit three months later), arrival times from an AI assistant, and a delivery API for resorts. The brand-pack page uses Vertigoat's brand, made with brand-system 0.3.4.
+- In the revisit sample, a flip fact came true and changed the call, so the page shows what that looks like.
+- The skill's behaviour is unchanged.
+
 ## [0.2.1] - 2026-12-22
 
 ### Fixed

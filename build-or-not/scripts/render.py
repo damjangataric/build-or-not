@@ -287,6 +287,12 @@ def two_rows(note):
     return f"{e(note[:i])} <br>{e(note[i:].strip())}"
 
 
+def grid_class(*cards):
+    """Side by side in the PDF, unless a card is so long that it would not fit on one page."""
+    longest = max((len(re.sub(r"<[^>]+>", "", c)) for c in cards), default=0)
+    return "grid2 stack" if longest > 1500 else "grid2"
+
+
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary,
     with risk, evidence and check labels in shades of the primary and the accent).
@@ -348,7 +354,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 
     top = f"""
 <header class="top">
-  <div class="brandline">{logo}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
+  <div class="brandline">{logo}{'<p class="madeup">Example page: all numbers are made up</p>' if d.get("made_up") else ""}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
   <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
@@ -361,7 +367,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 </div>
 {strip(d)}
 {warn_html}
-<div class="grid2">
+<div class="{grid_class("".join(reasons), "".join(flips))}">
   <div class="card"><h2 class="label">Why</h2><ol class="reasons">{''.join(reasons)}</ol></div>
   <div class="card flip"><h2 class="label">{flip_title}</h2><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
 </div>"""
@@ -457,9 +463,9 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     if nx.get("kill_criteria"):
         side.append('<div class="card"><h3>Kill criteria</h3><ul class="plain">' + "".join(f"<li>{e(k)}</li>" for k in nx["kill_criteria"]) + "</ul></div>")
     if nx.get("first_step"):
-        side.append(f'<div class="card accent"><h3>First step</h3><p>{t(nx["first_step"])}</p></div>')
+        side.append(f'<div class="card"><h3>First step</h3><p>{t(nx["first_step"])}</p></div>')
     if nx.get("instead"):
-        side.append(f'<div class="card accent"><h3>What we do instead</h3><p>{t(nx["instead"])}</p></div>')
+        side.append(f'<div class="card"><h3>What we do instead</h3><p>{t(nx["instead"])}</p></div>')
     if side:
         nb.append(f'<div class="grid2">{"".join(side)}</div>')
     if nb:

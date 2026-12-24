@@ -9,7 +9,7 @@
     {
       "name": "build-or-not",
       "source": "./",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "description": "Guides product leaders to a clear build-or-not decision on a feature, epic or product, with sourced evidence and a shareable decision page.",
       "category": "productivity",
       "keywords": ["product-management", "decision", "prioritization"]

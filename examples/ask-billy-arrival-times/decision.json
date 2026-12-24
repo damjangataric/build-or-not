@@ -2,6 +2,7 @@
   "schema_version": "1",
   "title": "Arrival times from Ask Billy (sample)",
   "question": "Should Ask Billy tell people when their parcel will arrive?",
+  "made_up": true,
   "level": "feature",
   "status": "draft",
   "date": "2027-01-12",

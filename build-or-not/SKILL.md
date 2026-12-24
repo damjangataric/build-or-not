@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.5.0"
+  version: "0.6.0"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -82,7 +82,7 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 If the user said "Ask me later" to the open questions, offer them once more now.
 1. Set `status` to `final` only if the user says so. Otherwise leave it as `draft`.
 2. Run the **sharing check** in `references/sharing.md`: list anything sensitive the page would show, with a suggested rewrite, and ask the user what may be shared. Change only what they agree to. Run it again whenever new text reaches the page after this point.
-3. Run the writing check in `references/document.md` over the text fields: the unslop skill first, if it is installed, then `python scripts/wording.py decision.json`, always. Then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields: the user's own writing skill first, if they have one (found by what it does, not by its name), then `python scripts/wording.py decision.json`, always. Then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
 4. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
 5. Tell the user they can come back with this version's `.json` file when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
 
@@ -140,7 +140,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 
 ## Rules
 - **Evidence on every claim.** Every reason, rating and number cites evidence ids. If something has no source, it's an assumption: list it under `assumptions`, with who made it. Things nobody knows yet go in `gaps`, not in `evidence`.
-- **No made-up numbers.** Use the user's figures, marked as their estimate when they are one. If you need a figure nobody gave, ask, or record it as your labelled assumption and say so in chat.
+- **No made-up numbers.** Use the user's figures, marked as their estimate when they are one. If you need a figure nobody gave, ask, or record it as your labelled assumption and say so in chat. If the user says the figures are a test or an example, set `made_up` to true, so page 1 says so. Leave it out for a real one: the bundled example has it.
 - **Connectors are read-only.** Never create, edit or comment in Jira, Confluence or any other tool in this version, even if asked mid-run. Offer to draft the text instead.
 - **Opportunity before solution.** If the user arrives with a solution, first confirm the problem it solves. A great solution to an unproven problem is `not-yet`.
 - **Assess before you agree.** If the user asks for a specific call ("call it build"), assess first. If the evidence points elsewhere, say so plainly and recommend what it supports. The user can still overrule you: then use their call, keep the confidence, risks and warnings honest, and add their view as opinion-level evidence.

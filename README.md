@@ -75,6 +75,8 @@ The number in the name goes up each time something changed, and the page shows i
 
 The page puts the call, the summary, the confidence, a strip with the four risk ratings and the evidence behind them, the reasons and what would change our mind above the fold. Below that come the problem, the four-risk scorecard, fit and cost, the options considered, a pre-mortem, metrics and kill criteria, the quality bar for an AI feature, the open questions, and the evidence list with sources and assumptions in a folded appendix (open in print). A revisit opens with what changed since the earlier decision. Sample pages, all from Vertigoat: [a revisit](https://damjangataric.github.io/build-or-not/revisit.html) and [an AI feature](https://damjangataric.github.io/build-or-not/ai-feature.html).
 
+**Optional: a writing skill.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. One example is [unslop](https://github.com/jlwin/unslop_ai) by Jean-Luc Winkler (MIT, English and German).
+
 ## Honest limits
 
 - **Evals, round 1:** 26/27 with the skill vs 18/27 without, over 8 cases on Sonnet. That overstates it: several graders only make sense for the skill, and **the baseline made the right call in all 8 cases too**. The skill's value is consistency, sourced and rated evidence, a real review loop, and a page that's safe to share, not sharper thinking. Full table and the fixes made since: [evals/RESULTS.md](build-or-not/evals/RESULTS.md).

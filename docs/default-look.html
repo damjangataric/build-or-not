@@ -56,13 +56,17 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 
 /* document line: what this is, in columns parted by hairlines */
 .top { margin-bottom: var(--space-lg); }
-.brandline { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.brandline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .pdf-btn { margin-left: auto; font: 600 var(--text-sm)/1 var(--font-body); color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: var(--space-xs) var(--space-md); cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+/* an example says so on page 1, next to the logo */
+.madeup { margin: 0 0 0 auto; padding: 3px 10px; border: 1px solid var(--text); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.madeup + .pdf-btn { margin-left: 0; }
+@media screen and (max-width: 560px) { .madeup { order: 1; margin-left: 0; } .madeup + .pdf-btn { margin-left: auto; } }
 .pdf-btn:hover { background: var(--surface); border-color: var(--primary); }
 .pdf-btn:active { opacity: .8; }
 /* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
 .framed .pdf-btn { display: none; }
-.framed .brandline:not(:has(.logo, .co)) { display: none; }
+.framed .brandline:not(:has(.logo, .co, .madeup)) { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
 /* no logo: the company's initials in a rounded square (a circle would mean a person), next to its name */
@@ -116,7 +120,8 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .flip ul { margin: 0; padding: 0; list-style: none; }
 .flip li { margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
 .flip li:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-.flip strong { font-weight: 600; display: block; }
+.flip strong { font-weight: 600; display: block; margin-bottom: 6px; }
+.flip .how { margin-top: 4px; }
 .flip-to, .how { display: block; font-size: var(--text-sm); color: var(--muted); }
 
 section { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--border); }
@@ -206,7 +211,8 @@ section h3 { margin-top: var(--space-lg); }
 section .grid2 { margin-top: var(--space-lg); gap: var(--space-xl); }
 /* Inside sections, blocks sit on the page without boxes: one boxed level (the top summary) is enough. */
 section .card { border: 0; border-radius: 0; padding: 0; background: none; }
-section .card.accent { border-top: 2px solid var(--accent); padding-top: var(--space-sm); }
+/* titles side by side start at the same height; the section title above gives the space */
+section .grid2 > .card > h3 { margin-top: 0; }
 
 footer { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: var(--text-xs); color: var(--muted); display: flex; justify-content: space-between; gap: var(--space-md); }
 footer p { margin: 0; }
@@ -251,6 +257,8 @@ footer p { margin: 0; }
 .rk { --rk-r: min(var(--radius), 8px); padding-block: var(--space-2xs); border-top: 1px solid var(--border); scroll-margin-top: var(--space-lg); }
 .rk[open] { padding-block: var(--space-xs); }
 .rk:last-of-type { border-bottom: 1px solid var(--border); }
+/* the next section starts with a line of its own: no double lines */
+#risks .rk:last-of-type { border-bottom: 0; }
 .rk-row { display: grid; grid-template-columns: 9.75rem 5rem minmax(0, 1fr) 8.5rem 1rem; align-items: baseline; gap: var(--space-md);
   padding: var(--space-sm) var(--space-xs); cursor: pointer; list-style: none; border-radius: var(--rk-r); }
 .rk-row::-webkit-details-marker { display: none; }
@@ -385,7 +393,7 @@ details[open] .open-word::before { content: "Hide"; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media print {
-  @page { size: A4; margin: 14mm 14mm 16mm; }
+  @page { size: A4; margin: 12mm 14mm 13mm; }
   /* Paper is white, whatever the screen background: tinted pages print as a grey slab. Separation comes from hairlines. */
   :root { --bg: #FFFFFF; }
   html, body, .page { background: #FFFFFF; }
@@ -404,19 +412,49 @@ details[open] .open-word::before { content: "Hide"; }
   .part-appendix, .brand .part-appendix { break-before: page; background: #FFFFFF; }
   .sc, .sc-row { break-inside: avoid; }
   .scorecard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* Keep small blocks whole, but let the long top cards break so page 1 is not left half empty. */
+  /* Keep small blocks whole. */
   .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp, .card.flip { break-inside: avoid; }
-  .grid2 { display: block; }
-  .grid2 > .card { margin-bottom: var(--space-md); }
+  /* Page 1 carries the whole summary: its two cards print side by side and a little tighter, and no box is cut in half.
+     When long texts leave no room, both cards move to page 2 together. */
+  .page > .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); break-inside: avoid; }
+  .page > .grid2 > .card { padding: 14px 22px; font-size: 10pt; }
+  .page > .grid2 .reasons li { padding-left: 24px; margin-bottom: 12px; line-height: 1.35; }
+  .page > .grid2 .reasons li::before { font-size: 15px; line-height: 1.35; }
+  .page > .grid2 .flip li { margin-bottom: 12px; padding-bottom: 12px; line-height: 1.35; }
+  .page > .grid2 li:last-child { margin-bottom: 0; }
+  .page > .grid2 .flip li:last-child { padding-bottom: 0; }
+  .page > .grid2 > .card:only-child { grid-column: 1 / -1; }
+  /* very long texts: one card under the other, so neither has to be cut */
+  .page > .grid2.stack { display: block; break-inside: auto; }
+  .page > .grid2.stack > .card { break-inside: avoid; margin-bottom: var(--space-sm); }
+  #gaps { break-before: avoid; break-inside: avoid; }
+  /* a scrolling box prints as one block that can't break, so a long table jumped to the next page whole */
+  .tablewrap { overflow: visible; }
+  .top, .docline, .brandline { margin-bottom: 11px; }
+  .brand h1 { padding-bottom: 10px; }
+  .verdict, .scorecard, .warn { margin-bottom: 10px; }
+  .v-badge { padding: var(--space-md); }
+  .v-body { padding: 11px var(--space-md); }
+  .v-summary { margin-bottom: 10px; font-size: var(--text-base); line-height: 1.4; }
+  .people { gap: var(--space-xs) var(--space-md); }
+  .sc { padding: var(--space-xs) var(--space-sm); }
+  section .grid2 { display: block; }
   section .grid2 > .card { margin-bottom: var(--space-lg); }
+  /* short lists side by side at the end of the page */
+  #next .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-lg); margin-top: var(--space-sm); }
+  #next .grid2 > .card { margin-bottom: 0; break-inside: avoid; }
+  .plain li { margin-bottom: 4px; line-height: 1.35; break-inside: avoid; }
   /* headings, their notes and column titles stay with what follows; a value stays with its label */
-  h2, h3, .kicker, thead { break-after: avoid; }
-  .kicker, .facts > div, .part-appendix ul { break-inside: avoid; }
+  .part-h, summary, h2, h3, .kicker, thead { break-after: avoid; }
+  .kicker, .facts > div, .part-appendix li { break-inside: avoid; }
   .cite { break-before: avoid; }
   /* the footer never starts a page alone */
   footer { break-before: avoid; break-inside: avoid; margin-top: var(--space-md); }
   .evidence td { padding-block: 6px; }
   section { margin-top: var(--space-lg); padding-top: var(--space-sm); }
+  #premortem, #next, #gaps { margin-top: 14px; padding-top: var(--space-xs); }
+  .metrics td { padding-block: 7px; line-height: 1.4; }
+  .alts li { padding: var(--space-sm); }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -427,7 +465,7 @@ details[open] .open-word::before { content: "Hide"; }
 <main class="page">
 
 <header class="top">
-  <div class="brandline"><button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
+  <div class="brandline"><p class="madeup">Example page: all numbers are made up</p><button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
   <dl class="docline"><div><dt>Decision</dt><dd>Reroute your own parcel in Track (sample)</dd></div><div class="short"><dt>Level</dt><dd>Epic</dd></div><div class="short"><dt>Status</dt><dd>Draft</dd></div><div class="short"><dt>Date</dt><dd>16 Dec 2026</dd></div></dl>
   <h1>Should we let people reroute their own parcel in Track?</h1>
 </header>
@@ -467,7 +505,7 @@ details[open] .open-word::before { content: "Hide"; }
   <span class="rk-take">Fits the 2027 Track goal and saves couriers second trips. No legal concerns have come up so far.</span>
   <span class="rk-ev"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></span><span class="rk-chev" aria-hidden="true"></span></summary>
   <div class="rk-panel"><p class="rk-q">Does it work for the business: sales, finance, legal, support?</p><div class="rk-foot"><span class="rk-src">Sources</span><span class="chips"><a class="chip s3" href="#ev-E3" title="Data: Couriers take ~1,900 calls a month from people who want a different drop-off">E3</a><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% Track revenue with the team staying at 12 people">E7</a></span></div></div>
-</details></section><section id="fit"><h2>Fit and cost</h2><div class="grid2"><div class="card"><h3>Strategic fit</h3><p>Directly supports the 2027 goal of growing Track revenue 40% with the same 12 people.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% Track revenue with the team staying at 12 people">E7</a></span></p></div><div class="card"><h3>Cost</h3><p>Full rerouting needs half the Track team (5 engineers, 1 designer) for a quarter, plus help from Route. The neighbour or pickup choice alone takes about 4 weeks.</p><dl class="facts"><div><dt>Estimate</dt><dd>Full rerouting ~12 weeks; neighbour or pickup point ~4 weeks (engineering estimate)</dd></div><div><dt>Ongoing</dt><dd>Low: pickup points are already kept up to date in Route</dd></div><div><dt>What we give up</dt><dd>Delays the new notification settings by one quarter</dd></div></dl><p class="cite">Evidence <span class="chips"><a class="chip s2" href="#ev-E5" title="Anecdote: Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks">E5</a></span></p></div></div></section><section id="options"><h2>Options considered</h2><ol class="alts"><li id="opt-a" class="chosen"><span class="opt-key" aria-label="Option A">A</span><div class="opt-body"><div class="alt-h"><strong>Neighbour or pickup point first, then decide</strong><span class=tag>Recommended</span></div><p>Solves the locked door for about a third of the cost, and tests whether people will choose in the app.</p></div></li><li id="opt-b" class=""><span class="opt-key" aria-label="Option B">B</span><div class="opt-body"><div class="alt-h"><strong>Full rerouting in Q1: any address, any time slot</strong></div><p>Bigger potential win, but commits a whole quarter before the key assumption is tested.</p></div></li><li id="opt-c" class=""><span class="opt-key" aria-label="Option C">C</span><div class="opt-body"><div class="alt-h"><strong>A &quot;call your courier&quot; button</strong></div><p>Takes days to build, but adds to the 1,900 calls couriers already take on mountain roads.</p></div></li><li id="opt-d" class=""><span class="opt-key" aria-label="Option D">D</span><div class="opt-body"><div class="alt-h"><strong>Do nothing</strong></div><p>Keeps failing 23% of mountain deliveries on the first try.</p></div></li></ol></section><section id="premortem"><h2>Pre-mortem</h2><p class="kicker">Most likely reasons this fails within the next year:</p><ul class='plain'><li>People kept calling the courier, because a call feels safer than a button.</li><li>Changes came in after the van had left, were refused, and made people angrier than a failed delivery.</li><li>Neighbours got tired of taking in parcels, and pickup points in small villages filled up.</li></ul></section><section id="next"><h2>Plan if we build</h2><div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody><tr><td class='mname'>Failed first tries in the beta valleys</td><td class='num' data-label='Target'>Under 15% (today 23%)</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>People offered the choice who use it</td><td class='num' data-label='Target'>At least 20%</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>Courier calls about drop-offs</td><td class='num' data-label='Target'>Under 1,000 a month (today ~1,900)</td><td data-label='By'>End of March</td></tr></tbody></table></div><div class="grid2"><div class="card"><h3>Kill criteria</h3><ul class="plain"><li>Fewer than 10% of people offered the choice use it after 4 weeks</li><li>More than 5% of changed parcels end up in the wrong place</li></ul></div><div class="card accent"><h3>First step</h3><p>Clickable prototype of the drop-off screen with its cut-off time, tested with 6 people from two villages in the first two weeks of January.</p></div></div></section><section id="gaps"><h2>What we don&#x27;t know yet</h2><ul class='plain'><li>No test yet of whether people will change the drop-off in the app instead of calling the courier</li><li>How full the pickup points get in ski season</li></ul></section><div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p><section id="evidence" class="appendix"><details><summary><h2>Appendix: evidence</h2><span class="sum-note">7 evidence items and 2 assumptions. <span class="open-word"></span></span></summary><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td>23% of mountain deliveries fail on the first try because nobody can take the parcel</td><td class="src">Route analytics, Q3-Q4 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td>61% of people whose delivery failed had opened Track that morning</td><td class="src">Track analytics, Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td>Couriers take ~1,900 calls a month from people who want a different drop-off</td><td class="src">Courier phone logs, Oct-Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E4"><td class="eid">E4</td><td>In 8 interviews, 5 people wanted to change the drop-off themselves; 2 would still call the courier</td><td class="src">Recipient interviews, Nov 2026</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E5"><td class="eid">E5</td><td>Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks</td><td class="src">Engineering estimate (tech lead), TRK-412</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E6"><td class="eid">E6</td><td>Changes that are refused at the last minute are the top complaint about rerouting in rival apps</td><td class="src">Review-site scan of 3 competitors</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E7"><td class="eid">E7</td><td>2027 goal: +40% Track revenue with the team staying at 12 people</td><td class="src">2027 company strategy deck</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>Mountain deliveries stay near 38,000 a month in Q1 <span class=who>(PM estimate)</span></li><li>The two beta valleys behave like the other mountain routes <span class=who>(Claude, not checked)</span></li></ul></details></section></div>
+</details></section><section id="fit"><h2>Fit and cost</h2><div class="grid2"><div class="card"><h3>Strategic fit</h3><p>Directly supports the 2027 goal of growing Track revenue 40% with the same 12 people.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E7" title="Data: 2027 goal: +40% Track revenue with the team staying at 12 people">E7</a></span></p></div><div class="card"><h3>Cost</h3><p>Full rerouting needs half the Track team (5 engineers, 1 designer) for a quarter, plus help from Route. The neighbour or pickup choice alone takes about 4 weeks.</p><dl class="facts"><div><dt>Estimate</dt><dd>Full rerouting ~12 weeks; neighbour or pickup point ~4 weeks (engineering estimate)</dd></div><div><dt>Ongoing</dt><dd>Low: pickup points are already kept up to date in Route</dd></div><div><dt>What we give up</dt><dd>Delays the new notification settings by one quarter</dd></div></dl><p class="cite">Evidence <span class="chips"><a class="chip s2" href="#ev-E5" title="Anecdote: Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks">E5</a></span></p></div></div></section><section id="options"><h2>Options considered</h2><ol class="alts"><li id="opt-a" class="chosen"><span class="opt-key" aria-label="Option A">A</span><div class="opt-body"><div class="alt-h"><strong>Neighbour or pickup point first, then decide</strong><span class=tag>Recommended</span></div><p>Solves the locked door for about a third of the cost, and tests whether people will choose in the app.</p></div></li><li id="opt-b" class=""><span class="opt-key" aria-label="Option B">B</span><div class="opt-body"><div class="alt-h"><strong>Full rerouting in Q1: any address, any time slot</strong></div><p>Bigger potential win, but commits a whole quarter before the key assumption is tested.</p></div></li><li id="opt-c" class=""><span class="opt-key" aria-label="Option C">C</span><div class="opt-body"><div class="alt-h"><strong>A &quot;call your courier&quot; button</strong></div><p>Takes days to build, but adds to the 1,900 calls couriers already take on mountain roads.</p></div></li><li id="opt-d" class=""><span class="opt-key" aria-label="Option D">D</span><div class="opt-body"><div class="alt-h"><strong>Do nothing</strong></div><p>Keeps failing 23% of mountain deliveries on the first try.</p></div></li></ol></section><section id="premortem"><h2>Pre-mortem</h2><p class="kicker">Most likely reasons this fails within the next year:</p><ul class='plain'><li>People kept calling the courier, because a call feels safer than a button.</li><li>Changes came in after the van had left, were refused, and made people angrier than a failed delivery.</li><li>Neighbours got tired of taking in parcels, and pickup points in small villages filled up.</li></ul></section><section id="next"><h2>Plan if we build</h2><div class="tablewrap"><table class="metrics"><thead><tr><th scope="col">Success metric</th><th scope="col">Target</th><th scope="col">By</th></tr></thead><tbody><tr><td class='mname'>Failed first tries in the beta valleys</td><td class='num' data-label='Target'>Under 15% (today 23%)</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>People offered the choice who use it</td><td class='num' data-label='Target'>At least 20%</td><td data-label='By'>End of February</td></tr><tr><td class='mname'>Courier calls about drop-offs</td><td class='num' data-label='Target'>Under 1,000 a month (today ~1,900)</td><td data-label='By'>End of March</td></tr></tbody></table></div><div class="grid2"><div class="card"><h3>Kill criteria</h3><ul class="plain"><li>Fewer than 10% of people offered the choice use it after 4 weeks</li><li>More than 5% of changed parcels end up in the wrong place</li></ul></div><div class="card"><h3>First step</h3><p>Clickable prototype of the drop-off screen with its cut-off time, tested with 6 people from two villages in the first two weeks of January.</p></div></div></section><section id="gaps"><h2>What we don&#x27;t know yet</h2><ul class='plain'><li>No test yet of whether people will change the drop-off in the app instead of calling the courier</li><li>How full the pickup points get in ski season</li></ul></section><div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p><section id="evidence" class="appendix"><details><summary><h2>Appendix: evidence</h2><span class="sum-note">7 evidence items and 2 assumptions. <span class="open-word"></span></span></summary><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (prototype, beta or experiment).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td>23% of mountain deliveries fail on the first try because nobody can take the parcel</td><td class="src">Route analytics, Q3-Q4 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td>61% of people whose delivery failed had opened Track that morning</td><td class="src">Track analytics, Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td>Couriers take ~1,900 calls a month from people who want a different drop-off</td><td class="src">Courier phone logs, Oct-Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E4"><td class="eid">E4</td><td>In 8 interviews, 5 people wanted to change the drop-off themselves; 2 would still call the courier</td><td class="src">Recipient interviews, Nov 2026</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E5"><td class="eid">E5</td><td>Neighbour or pickup point ~4 weeks, full rerouting ~12 weeks</td><td class="src">Engineering estimate (tech lead), TRK-412</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E6"><td class="eid">E6</td><td>Changes that are refused at the last minute are the top complaint about rerouting in rival apps</td><td class="src">Review-site scan of 3 competitors</td><td class="str"><span class="meter s2" role="img" aria-label="Evidence: Anecdote"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><b>Anecdote</b></span></td></tr><tr id="ev-E7"><td class="eid">E7</td><td>2027 goal: +40% Track revenue with the team staying at 12 people</td><td class="src">2027 company strategy deck</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>Mountain deliveries stay near 38,000 a month in Q1 <span class=who>(PM estimate)</span></li><li>The two beta valleys behave like the other mountain routes <span class=who>(Claude, not checked)</span></li></ul></details></section></div>
 <footer><p>Four product risks (Cagan), opportunity before solution (Torres), <br>evidence strength (Gilad&#x27;s confidence meter), pre-mortem (Klein).</p><p class="made">Made with build-or-not<br>by Damjan Gataric</p></footer>
 </main>
 <script>

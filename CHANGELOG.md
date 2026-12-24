@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases are fixes only.
 
+## [0.6.0] - 2026-12-24
+
+### Changed
+- **It uses the writing skill you have.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. It is found by what it does, so a skill with a similar name that restyles screens is left out. Claude says which one it used. Without one, everything works as before.
+- **The whole summary is on page 1 of the PDF.** The two cards under the call print side by side. With very long texts, they move to page 2 together. No box is cut in half between two pages, also with long texts, and a title stays with what follows it.
+- **"Kill criteria" and "First step" start at the same height.**
+- **An example says so.** The example pages say "all numbers are made up" next to the logo. Set `made_up` for your own test page to get the same label.
+- **More white space in the two boxes with the reasons and what would change the call**, at the sides and between the rows.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

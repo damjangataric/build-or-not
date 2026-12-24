@@ -2,6 +2,7 @@
   "schema_version": "1",
   "title": "Delivery API for resorts and our support team (sample)",
   "question": "Should we build a delivery API for resorts and our support team?",
+  "made_up": true,
   "level": "product",
   "status": "draft",
   "date": "2027-01-20",

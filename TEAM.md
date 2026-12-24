@@ -12,7 +12,7 @@ Pick one:
 3. **Claude Code:** `claude plugin marketplace add damjangataric/build-or-not`, then `claude plugin install build-or-not@build-or-not`. To turn it on for a whole repo, add `--scope project` and commit `.claude/settings.json`.
 
 ## Make the pages look like your company
-If your team has a brand pack made with [brand-system](https://github.com/damjangataric/brand-system) (a skill named `<company>-brand`), install it too. build-or-not finds it and offers to use your colours, fonts and logo. Without one, you can give colours and a logo on the spot, or use the clean default.
+If your team has a brand pack made with [brand-system](https://github.com/damjangataric/brand-system) (a skill named `<company>-brand`), install it too. build-or-not finds it and offers to use your colours, fonts and logo. Without one, you can give colours and a logo on the spot, pick the Alpine look (the one in the demos, with your company's initials), or use the clean default.
 
 **More than one brand?** Install a pack for each. build-or-not shows them as choices. To set a default, write "Use the <Company> brand unless I name another" in your Claude settings under Instructions, or name a client's brand in that project's instructions. Your default comes first in the list.
 

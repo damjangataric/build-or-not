@@ -25,7 +25,7 @@ build-or-not runs the whole decision with you:
 - **It comes back to the call.** Bring the decision back when results are in: it checks each flip fact, kill criterion and metric it set, and shows what changed and whether the call still holds.
 - **It hands AI features on.** For an AI feature it drafts the quality bar to agree before the build, for [ship-ai-or-not](https://github.com/damjangataric/ship-ai-or-not) to check the built feature against.
 - **It can add a score.** If you rank ideas with ICE or RICE, it adds one, built from the assessment, with confidence set by the evidence, not by feel.
-- **It ends in a page worth sharing.** One of four calls, each with a confidence level, plus the reasons, risks, metrics, kill criteria and every source. The page is self-contained HTML that prints cleanly to PDF, in your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+- **It ends in a page worth sharing.** One of four calls, each with a confidence level, plus the reasons, risks, metrics, kill criteria and every source. The page is self-contained HTML that prints cleanly to PDF, in your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack. No pack? Pick the [Alpine look](https://damjangataric.github.io/build-or-not/alpine-look.html), the one in the demos, with your company's initials on top.
 
 ## Three levels, one process
 
@@ -86,7 +86,7 @@ The page puts the call, the summary, the confidence, a strip with the four risk 
 
 Built on ideas from Marty Cagan (four product risks), Teresa Torres (continuous discovery, opportunity before solution), Itamar Gilad (confidence meter, evidence-guided), Gary Klein (pre-mortem), Annie Duke (kill criteria), Don Reinertsen (cost of delay) and Amazon's working-backwards practice. None of their text is reproduced.
 
-Page design polished with the floor rules of [Hallmark](https://github.com/Nutlope/hallmark) (MIT). Default fonts: [Piazzolla](https://github.com/huertatipografica/piazzolla) by Huerta Tipográfica and [IBM Plex Sans](https://github.com/IBM/plex) by IBM, both under the SIL Open Font License 1.1 (licence texts in `build-or-not/assets/fonts/`).
+Page design polished with the floor rules of [Hallmark](https://github.com/Nutlope/hallmark) (MIT). Default fonts: [Piazzolla](https://github.com/huertatipografica/piazzolla) by Huerta Tipográfica and [IBM Plex Sans](https://github.com/IBM/plex) by IBM, plus [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type in the Alpine look, all under the SIL Open Font License 1.1 (licence texts in `build-or-not/assets/fonts/`).
 
 ## Licence
 

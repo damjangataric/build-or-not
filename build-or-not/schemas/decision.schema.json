@@ -34,6 +34,10 @@
     "title": {
       "type": "string"
     },
+    "company": {
+      "type": "string",
+      "description": "The user's company, as it should stand on the page. Shown only in the Alpine look, with its initials."
+    },
     "question": {
       "type": "string"
     },

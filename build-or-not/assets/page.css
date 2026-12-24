@@ -49,8 +49,15 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .pdf-btn:active { opacity: .8; }
 /* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
 .framed .pdf-btn { display: none; }
+.framed .brandline:not(:has(.logo, .co)) { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
+/* no logo: the company's initials in a rounded square (a circle would mean a person), next to its name */
+.co { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.co-mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--primary); color: var(--badge-ink); font: 800 17px/1 var(--font-heading); font-stretch: 110%; letter-spacing: .01em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.co-mark.n1 { font-size: 22px; }
+.co-mark.n3 { font-size: 13.5px; }
+.co-name { font: 700 var(--text-base)/1.25 var(--font-heading); color: var(--primary); max-width: 26ch; text-wrap: balance; overflow-wrap: anywhere; }
 /* always one row: a long value takes a second line inside its own column, so no item drops below with a stray divider */
 .docline { display: flex; margin: 0 0 var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
 .docline > div { flex: 0 1 auto; min-width: 0; padding: 0 var(--space-md); border-left: 1px solid var(--border); overflow-wrap: anywhere; }

@@ -9,6 +9,7 @@ Usage:
   python render.py decision.json -o page.html     exactly this file, with no version number
   python render.py decision.json --brand path/to/vertigoat-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
+  python render.py decision.json --look alpine                  the look of the demo pages, with the company's initials
   python render.py decision.json --no-pdf                        leave out the PDF (it needs Chrome, Chromium or Edge)
   python render.py decision.json -o page.html --pdf              also a PDF next to an exact file name
   python render.py decision.json --check                                          only check the file
@@ -297,7 +298,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     warnings = list(d.get("warnings", [])) + D.auto_warnings(d)
 
     # ----- header and verdict -----
-    logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
+    logo = T.brand_mark(theme)
     in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
     docline = "".join(f"<div{short(k)}><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("Decision", e(d["title"])),
@@ -596,6 +597,9 @@ def main(argv=None):
     ap.add_argument("-o", "--out", help="a folder for the versioned files, or an exact file name (then without a version)")
     ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
+    ap.add_argument("--look", choices=["alpine"], help="alpine: the look of the demo pages, with the company's initials in place of a logo. "
+                                                       "The name comes from `company` in the JSON file")
+    ap.add_argument("--initials", metavar="XY", help="with --look alpine: other letters than the ones the script picks (up to 3; \"\" for none)")
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
                     help="verdict box in the brand colours, or in the call colours (green, blue, amber, red). "
                          "Default: brand with a brand pack or style, semantic otherwise")
@@ -605,6 +609,8 @@ def main(argv=None):
     ap.add_argument("--no-pdf", action="store_true", help="don't save a PDF")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
+    if sum(map(bool, (a.brand, a.style, a.look))) > 1:
+        ap.error("choose one look: --brand, --style or --look")
 
     d = D.load(a.decision)
     problems = D.check(d)
@@ -620,7 +626,8 @@ def main(argv=None):
     if a.style:
         with open(a.style, encoding="utf-8") as fh:
             style = json.load(fh)
-    th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".")
+    th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".",
+                   look=a.look, company=d.get("company"), letters=a.initials)
     version = None
     if a.out and a.out.endswith(("/", os.sep)):
         os.makedirs(a.out, exist_ok=True)
@@ -648,6 +655,8 @@ def main(argv=None):
             print(f"  version note: {os.path.basename(a.decision)} is left as it was; continue in {os.path.basename(saved)}")
     for n in th["notes"]:
         print("  theme note:", n)
+    if a.look and not d.get("company"):
+        print("  theme note: no company name, so the page has no initials. Ask for the name and save it as `company`")
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
     if version and a.pdf is None:

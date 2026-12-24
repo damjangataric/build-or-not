@@ -29,9 +29,9 @@ Check the tools available in this session. Don't name the tool to the user; just
 | Review | A disputed rating | Keep · Change to … (the level you'd change it to) |
 | Outcome | Status | Keep as draft · Mark final |
 | Outcome | Sharing check, per item | Keep · Use the rewrite · Remove (several items on one card) |
-| Outcome | Style, one brand pack installed | Use the <Brand> style · Upload another pack · Give colours now · Default |
+| Outcome | Style, one brand pack installed | Use the <Brand> style · The Alpine look, with your initials · Another pack or colours · Default |
 | Outcome | Style, several installed | One option per brand, the user's default first · Another style (`brands.md`) |
-| Outcome | Style, none installed | Upload a brand pack · Give colours now · Default |
+| Outcome | Style, none installed | Upload a brand pack · The Alpine look, with your initials · Give colours now · Default |
 | Outcome | Verdict colours (with a brand) | Brand colours · Call colours |
 | Outcome | Score | No score (recommended unless ranking) · ICE · RICE |
 | Outcome | Next step | The fitting next step · Something else · Done |

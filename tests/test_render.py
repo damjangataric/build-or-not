@@ -394,6 +394,42 @@ class RenderTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "d.html")))
 
 
+class AlpineLook(unittest.TestCase):
+    def test_initials(self):
+        for name, letters in (("Blue Lantern", "BL"), ("The Blue Lantern Ltd.", "BL"), ("Paperkite", "P"), ("ECS", "ECS"), ("3M", "3M"),
+                              ("Fern & Copper GmbH", "FC"), ("\u017duta Dunja d.o.o.", "\u017dD"), ("Bank of Nowhere", "BN"),
+                              ("Northern Lakes Cooperative Housing Association", "NL"), ("7-Eleven", "7E"), ("Company", "C"), ("Blue Lantern (UK)", "BL"),
+                              ("\u041c\u043b\u0435\u043a\u0430\u0440\u0430 \u0428\u0430\u0431\u0430\u0446", "\u041c\u0428"), ("\u5c71\u7530\u5546\u5e97", "\u5c71"),
+                              ("Super Sonic", "S"), ("\U0001F680", ""), ("", ""), (None, "")):
+            self.assertEqual(T.initials(name), letters, name)
+
+    def page(self, **kw):
+        return R.render(sample(), T.resolve(look="alpine", **kw))
+
+    def test_initials_and_name_stand_in_for_the_logo(self):
+        page = self.page(company="Fern & Copper")
+        self.assertIn('<span class="co-mark n2" aria-hidden="true">FC</span><span class="co-name">Fern &amp; Copper</span>', page)
+        self.assertNotIn('class="logo"', page)
+        self.assertIn('font-family:"Archivo"', page)
+        self.assertNotIn("fonts.googleapis.com", page)
+
+    def test_no_company_name_means_no_mark(self):
+        self.assertNotIn('class="co"', self.page())
+
+    def test_the_user_can_choose_the_letters(self):
+        self.assertIn(">XY</span>", self.page(company="Blue Lantern", letters="XY"))
+        page = self.page(company="Blue Lantern", letters="")
+        self.assertNotIn('class="co-mark', page)
+        self.assertIn("Blue Lantern", page)
+
+    def test_the_example_company_stays_out_of_the_look(self):
+        self.assertNotIn("vertigoat", json.dumps(T.alpine("Blue Lantern")).lower())
+
+    def test_one_look_at_a_time(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            R.main(["x.json", "--look", "alpine", "--style", "s.json"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

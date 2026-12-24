@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.5"
+  version: "0.3.0"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -19,7 +19,7 @@ Helps CPOs, Heads of Product, and Principal and Senior PMs decide whether someth
 
 ```
 conversation ──► decision.json (saved state) ──► scripts/render.py ──► <title>-decision-v1.html and .pdf
-                   checked by scripts/decision.py      theme: brand pack > style given now > default
+                   checked by scripts/decision.py      theme: brand pack > style given now > Alpine > default
 ```
 
 `decision.json` is the single source of truth. Write it as you go, save it in the user's working folder, and re-render after every change. A run can stop and resume from it. Its fields are in `schemas/decision.schema.json`, and `assets/example-decision.json` is a complete example (an epic, `build-smaller`).
@@ -113,6 +113,7 @@ Use this when the user brings an earlier decision `.json` (or the page and you c
 python scripts/render.py decision.json                                # default look: page, PDF and saved state
 python scripts/render.py decision.json --brand <pack folder or .zip>  # brand-system pack
 python scripts/render.py decision.json --style style.json             # style given now
+python scripts/render.py decision.json --look alpine                  # the look of the demo pages, with the company's initials
 ```
 - **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<title>-decision-v1.html`, the matching `.pdf`, and the matching `.json` (the saved state behind that page). The number goes up only when the page or the data changed since the last render, and the page shows it.
   - Give the user the files under these names. Don't rename them or hand over a bare `decision.html` or `decision.json`.
@@ -121,10 +122,11 @@ python scripts/render.py decision.json --style style.json             # style gi
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:**
   1. **Brand pack.** Look for installed brand-system packs: skill folders named `<something>-brand` that have `brand.json` and either `css/brand.css` or `tokens.json`. There can be several. If the user named a brand, use it. Otherwise show every installed brand as a choice, the user's default first (`references/brands.md` says how to find the packs and the default).
-     If none is installed, ask **once**: "Do you have a brand pack you can upload (a zip or folder)?" `--brand` takes the zip as it is. Only if they have none, offer a style given now.
+     If none is installed, ask **once**: "Do you have a brand pack you can upload (a zip or folder)?" `--brand` takes the zip as it is. Offer the Alpine look and a style given now on the same card.
   2. **Style given now.** Otherwise the user can give colours, a font or a logo (save them as `style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, and `google_fonts` for fonts to load from Google Fonts).
-  With a brand pack or style, the verdict badge shows the call in the brand accent on the primary colour (in light or dark text where the accent would be hard to read), a pale shade of the primary fills the panels, and risk, evidence and check labels use shades of the primary plus the accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build, with green, amber and red labels) as the alternative: `--verdict-colours semantic`.
-  3. **Default.** Otherwise use the default.
+  3. **Alpine.** The look of the demo pages, with the user's company name and its initials in place of a logo: `--look alpine`, with the name saved as `company` (`references/brands.md`). Never Vertigoat's name or logo.
+  With a brand pack, style or Alpine, the verdict badge shows the call in the brand accent on the primary colour (in light or dark text where the accent would be hard to read), a pale shade of the primary fills the panels, and risk, evidence and check labels use shades of the primary plus the accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build, with green, amber and red labels) as the alternative: `--verdict-colours semantic`.
+  4. **Default.** Otherwise use the default.
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.

@@ -55,6 +55,7 @@ def start(old, old_name, today):
     d["date"] = today
     d["status"] = "draft"
     d.pop("decide_by", None)
+    d.pop("open_questions", None)   # new results, new questions: offer to go through them again
     return d
 
 

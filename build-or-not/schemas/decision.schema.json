@@ -739,6 +739,14 @@
           }
         }
       }
+    },
+    "open_questions": {
+      "enum": [
+        "later",
+        "no",
+        "done"
+      ],
+      "description": "What the user said to \"Go through what's still open?\": ask later, no, or done (gone through). Not shown on the page."
     }
   },
   "$defs": {

@@ -21,7 +21,7 @@ build-or-not runs the whole decision with you:
 - **It asks for context, and says where to find it.** Backlog, PRDs, BRDs, research, strategy decks, analytics. It reads Jira and Confluence directly when they're connected (read only), and other tools such as Notion or Drive when available.
 - **It rates the evidence.** Every claim gets a source and a strength, from assumption to tested (after Itamar Gilad's confidence meter). A senior opinion is still an opinion.
 - **It assesses the bet properly.** Is the problem worth solving, Marty Cagan's four risks (value, usability, feasibility, viability), strategic fit, cost and opportunity cost, the alternatives including "do nothing", and a pre-mortem.
-- **It loops on what matters.** It names the **flip facts**: missing facts that would change the call. You add context, and it updates only what changed.
+- **It loops on what matters.** It names the **flip facts**: missing facts that would change the call. It offers to go through what is still open, one question at a time with answers to tap: yes, ask me later, or no. Then it updates only what changed.
 - **It comes back to the call.** Bring the decision back when results are in: it checks each flip fact, kill criterion and metric it set, and shows what changed and whether the call still holds.
 - **It hands AI features on.** For an AI feature it drafts the quality bar to agree before the build, for [ship-ai-or-not](https://github.com/damjangataric/ship-ai-or-not) to check the built feature against.
 - **It can add a score.** If you rank ideas with ICE or RICE, it adds one, built from the assessment, with confidence set by the evidence, not by feel.

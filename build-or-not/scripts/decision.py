@@ -16,6 +16,7 @@ CONFIDENCE = ("low", "medium", "high")
 RISKS = ("value", "usability", "feasibility", "viability")
 RATINGS = ("low", "medium", "high")
 STATUSES = ("draft", "final")
+OPEN_ANSWERS = ("later", "no", "done")   # what the user said to "Go through what's still open?"
 STRENGTHS = {
     0: "Assumption",
     1: "Opinion",
@@ -78,6 +79,7 @@ def check(d):
     if d.get("level") is None:
         p.append("decision.level is missing")
     _enum(d.get("status", "draft"), STATUSES, "decision.status", p)
+    _enum(d.get("open_questions"), OPEN_ANSWERS, "decision.open_questions", p)
 
     v = _need(d, "verdict", "decision", p, dict) or {}
     _enum(v.get("call"), CALLS, "verdict.call", p)

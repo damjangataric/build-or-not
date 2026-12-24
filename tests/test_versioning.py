@@ -52,6 +52,34 @@ class VersionedFiles(unittest.TestCase):
         with open(os.path.join(self.tmp, f"{STEM}-v2.html"), encoding="utf-8") as fh:
             self.assertIn("<dt>Version</dt><dd>2</dd>", fh.read())
 
+    def test_offers_the_open_questions_until_answered(self):
+        text = self.render()
+        with open(self.path, encoding="utf-8") as fh:
+            d = json.load(fh)
+        self.assertIn(f"{len(d['gaps'])} open question", text)
+        self.assertIn(f"{len(d['flip_facts'])} facts that could change the call", text)
+        self.assertIn("Yes, one at a time / Ask me later / No", text)
+        for answer in ("no", "done"):
+            self.edit(open_questions=answer)
+            self.assertNotIn("open questions note", self.render())
+        self.edit(open_questions="later")
+        self.assertIn("Offer once more before the page is final", self.render())
+        self.assertEqual(self.files(), [f"{STEM}-v1.html"])   # the answer alone is not a new version
+        with open(self.path, encoding="utf-8") as fh:
+            self.assertNotIn("open_questions", RV.start(json.load(fh), "decision.json", "2027-03-04"))
+        self.edit(status="final")
+        self.assertNotIn("open questions note", self.render())
+
+    def test_a_single_open_question_is_asked_straight_away(self):
+        self.assertIn("Ask it straight away", R.open_note({"gaps": ["Who pays"]}))
+        self.assertIsNone(R.open_note({}))
+
+    def test_an_unknown_answer_is_a_problem(self):
+        with open(self.path, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["open_questions"] = "maybe"
+        self.assertTrue(any("open_questions" in p for p in R.D.check(d)))
+
     def test_new_look_is_a_new_version(self):
         self.render()
         style = os.path.join(self.tmp, "style")

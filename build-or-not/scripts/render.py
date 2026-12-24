@@ -591,6 +591,26 @@ def file_stem(d):
     return f"{V.slug(d['title'])}-decision"
 
 
+def open_note(d):
+    """What to offer about the open questions in the message that shows the page, or None when there is nothing to offer."""
+    answer = d.get("open_questions")
+    if d.get("status") == "final" or answer in ("no", "done"):
+        return None
+    gaps, facts = [str(g) for g in d.get("gaps") or []], [f["fact"] for f in d.get("flip_facts") or [] if f.get("fact")]
+    if not gaps and not facts:
+        return None
+    listed = "Could change the call: " + ("; ".join(facts) or "none listed") + ". Open questions on the page: " + ("; ".join(gaps) or "none")
+    if len(gaps) + len(facts) == 1:
+        return f"one thing is still open. Ask it straight away, unless only a test can answer it. {listed}"
+    counts = [f"{len(gaps)} open question{'s' if len(gaps) != 1 else ''}"] if gaps else []
+    if facts:
+        counts.append(f"{len(facts)} fact{'s' if len(facts) != 1 else ''} that could change the call")
+    when = ("the user said \"Ask me later\". Offer once more before the page is final, or now if they just came back to it"
+            if answer == "later" else "offer this in the message that shows the page")
+    return (f"{when}, as a clickable choice: \"Go through what's still open? {', and '.join(counts)}.\" "
+            f"Yes, one at a time / Ask me later / No (references/asking.md). {listed}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("decision")
@@ -659,6 +679,8 @@ def main(argv=None):
         print("  theme note: no company name, so the page has no initials. Ask for the name and save it as `company`")
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
+    if open_note(d):
+        print("  open questions note:", open_note(d))
     if version and a.pdf is None:
         a.pdf = ""   # apps that preview the page block printing, so the PDF comes as a file with every version
     if a.pdf is not None and not a.no_pdf:

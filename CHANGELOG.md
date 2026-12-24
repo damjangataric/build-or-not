@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Added
+- **It offers to go through the open questions with you.** When a page still has something open, you get three buttons: yes, ask me later, or no. Yes asks one question at a time, starting with the ones that could change the call, with likely answers to tap, and then updates the page. "Don't know yet" and "Stop here" always work. After "ask me later" it offers again before you finish, or when you come back to the page; after "no" it doesn't.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

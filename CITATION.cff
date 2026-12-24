@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/damjangataric/build-or-not"
 url: "https://damjangataric.github.io/build-or-not/"
 license: MIT
-version: 0.2.5
+version: 0.3.0
 abstract: "A Claude skill that guides product leaders to a clear build-or-not decision on a feature, epic or product: it gathers context and suggests where to find it, rates the evidence, assesses the four product risks, loops on the gaps that would change the answer, and presents the call on a shareable decision page."
 keywords:
   - claude

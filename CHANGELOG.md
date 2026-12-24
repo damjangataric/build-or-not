@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- **The Alpine look.** Like the demo pages? Your own page can have the same colours, font and layout, with your company's name and its initials in a square where a logo would be. Blue Lantern becomes BL, Paperkite becomes P, ECS stays ECS, and you can choose other letters. Without a company name the page has no initials. Say "Use the Alpine look" in your Claude instructions to make it your default.
+- `company`, an optional field in the saved decision, holds the name for that look.
+
+### Fixed
+- A page without a logo no longer starts with an empty gap when it is shown inside a preview.
+
 ## [0.2.5] - 2026-12-23
 
 ### Fixed

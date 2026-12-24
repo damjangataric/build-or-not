@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.3.0"
+  version: "0.4.0"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -71,11 +71,15 @@ Read `references/criteria.md`, then rate:
 Then run a short pre-mortem: "a year from now this failed; the most likely reasons are...". Draft the call using the level's evidence bar.
 
 ### 3. Review (loop)
-Follow `references/review.md`. Render the page and show the draft call in chat in 3-5 lines: the call, the confidence, the key reasons, and the **flip facts** (missing facts that would change the call). Then ask: challenge anything, add context, or accept?
+Follow `references/review.md`. Render the page and show the draft call in chat in 3-5 lines: the call, the confidence, the key reasons, and the **flip facts** (missing facts that would change the call). Then ask one thing:
+- **Something is still open** (`gaps` or `flip_facts`) and the script prints an `open questions note`: offer to go through it, with **Yes, one at a time**, **Ask me later** and **No** as clickable choices. Do this by yourself, every time; never leave the user to find the open questions on the page. How to ask, and what each answer means: "Going through the open questions" in `references/asking.md`.
+- **Otherwise:** challenge anything, add context, or accept?
+
 - If they add context or dispute a rating, go back to step 1 **for those items only**, update `decision.json`, and re-render.
 - Stop looping when the user accepts, or when every remaining flip fact needs work outside this conversation (a test, a survey, an estimate). In that case the call is usually `not-yet` or `build-smaller`, and the flip facts become next steps.
 
 ### 4. Outcome
+If the user said "Ask me later" to the open questions, offer them once more now.
 1. Set `status` to `final` only if the user says so. Otherwise leave it as `draft`.
 2. Run the **sharing check** in `references/sharing.md`: list anything sensitive the page would show, with a suggested rewrite, and ask the user what may be shared. Change only what they agree to. Run it again whenever new text reaches the page after this point.
 3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
@@ -127,6 +131,7 @@ python scripts/render.py decision.json --look alpine                  # the look
   3. **Alpine.** The look of the demo pages, with the user's company name and its initials in place of a logo: `--look alpine`, with the name saved as `company` (`references/brands.md`). Never Vertigoat's name or logo.
   With a brand pack, style or Alpine, the verdict badge shows the call in the brand accent on the primary colour (in light or dark text where the accent would be hard to read), a pale shade of the primary fills the panels, and risk, evidence and check labels use shades of the primary plus the accent. Offer the call colours (green build, blue build smaller, amber not yet, red don't build, with green, amber and red labels) as the alternative: `--verdict-colours semantic`.
   4. **Default.** Otherwise use the default.
+- An `open questions note` means the page has open questions and the offer to go through them is due: put it in the message that shows the page.
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
@@ -147,7 +152,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 
 ## Files
 - `references/levels/feature.md`, `epic.md`, `product.md`: checklist, evidence bar, framing for each level
-- `references/asking.md`: clickable choices first (which tool, how to ask, every choice point), typed options as fallback
+- `references/asking.md`: clickable choices first (which tool, how to ask, every choice point), going through the open questions, typed options as fallback
 - `references/brands.md`: finding the installed brand packs, the user's default, and how to offer the choice
 - `references/sharing.md`: what not to put on a shared page without asking, and how to ask
 - `references/criteria.md`: how to rate the problem, the four risks, fit, cost and alternatives

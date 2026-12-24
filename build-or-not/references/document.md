@@ -41,3 +41,7 @@ Leaders skim decision pages. Text that sounds machine-written costs the page its
 - **No em dashes** in page text. Use a full stop, a colon or "and".
 - **Ratios must add up.** If you write "a quarter of the cost", check the numbers (4 of 12 weeks is a third).
 - If the **unslop** skill is installed, run it in edit mode over the text fields of `decision.json` before the final render. Keep every number, name and source unchanged.
+- **Then run the check, always:** `python scripts/wording.py decision.json`, before the final render and after unslop. It lists stock phrases, em dashes, leftovers of the chat and unfilled placeholders, with the field and what to do instead. It changes nothing and doesn't judge the rest of the writing.
+  - Rewrite each place yourself, then run it again. Keep every number, name, source and quote, and the strength of the claim: "could" stays "could".
+  - The user's own words or the right term for the subject ("robust" in statistics): leave it. Don't twist a good sentence to silence the check.
+  - The phrase lists are English. In another language, follow the rules above by hand.

@@ -4,7 +4,7 @@ description: Guides a product leader to a clear, evidence-backed decision on whe
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.4.0"
+  version: "0.5.0"
   repository: https://github.com/damjangataric/build-or-not
 ---
 
@@ -82,7 +82,7 @@ Follow `references/review.md`. Render the page and show the draft call in chat i
 If the user said "Ask me later" to the open questions, offer them once more now.
 1. Set `status` to `final` only if the user says so. Otherwise leave it as `draft`.
 2. Run the **sharing check** in `references/sharing.md`: list anything sensitive the page would show, with a suggested rewrite, and ask the user what may be shared. Change only what they agree to. Run it again whenever new text reaches the page after this point.
-3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields: the unslop skill first, if it is installed, then `python scripts/wording.py decision.json`, always. Then render the final page (see "Rendering"). Give the user the page, its `.json` and a 3-line summary.
 4. Offer one fitting next step: a spec for `build`, a test plan for `build-smaller`, a research plan for `not-yet`, or a short note to stakeholders for `dont-build`.
 5. Tell the user they can come back with this version's `.json` file when the flip facts, kill criteria or metrics have results: the skill will revisit the call.
 
@@ -133,6 +133,7 @@ python scripts/render.py decision.json --look alpine                  # the look
   4. **Default.** Otherwise use the default.
 - An `open questions note` means the page has open questions and the offer to go through them is due: put it in the message that shows the page.
 - Read the script's `sharing note` lines (emails, phone numbers, "between us", people data) and include them in the sharing check.
+- **Writing check.** Every render ends with `writing note` lines: either the texts are clean, or a list of places. For each place, rewrite the text and render again before you give the user a final page (`references/document.md`). Leave the user's own words and the right terms.
 - Read the script's `theme note` lines. If it replaced a colour for readability, tell the user in one line. A light accent (such as yellow) stays as a fill for rules and marks; only links switch to a darker colour.
 - A brand font from Google Fonts loads from the internet when the page opens. Offline it falls back to the next font in the stack.
 - **PDF.** Every version comes with its PDF (A4), made with a headless Chrome, Chromium or Edge. Always give the user the PDF together with the page, without being asked: previews and artifacts in the Claude app block printing and downloads, so the page can't make a PDF there and hides its **Save as PDF** button. If you show the page as an artifact, still attach the PDF file. If the script prints a `pdf note` (no browser found), tell the user: download the page, open it in a browser and use the button there. `--no-pdf` leaves the PDF out.
@@ -160,7 +161,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 - `references/context-sources.md`: where answers live, and how to search connectors
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page sections and how to write each one
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look; run on a skills folder, it lists the brand packs), `scripts/revisit.py` (start a revisit), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look; run on a skills folder, it lists the brand packs), `scripts/revisit.py` (start a revisit), `scripts/versioning.py` (file names), `scripts/wording.py` (writing check). Standard library only, Python 3.8+.
 
 ## Frameworks
 Marty Cagan's four product risks; Teresa Torres' opportunity-solution thinking; Itamar Gilad's confidence meter for evidence strength; Gary Klein's pre-mortem; Annie Duke's kill criteria; cost of delay (Don Reinertsen) for epics; Amazon's working-backwards press release for products.
